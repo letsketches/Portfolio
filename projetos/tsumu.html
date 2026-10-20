@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Tsumu — Letícia Garcia</title>
+  <meta name="description" content="Tsumu, app de clube do livro ao vivo que equilibra o silêncio e a troca de ideias. Identidade, sistema visual e interface de um projeto em grupo.">
+  <link rel="icon" href="../assets/brand/avatar-let.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/brand/avatar-let.svg">
+
+  <!-- Compartilhamento. URL absoluta é obrigatória: trocar SEU-DOMINIO depois do deploy. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Letícia Garcia — Let Design">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://SEU-DOMINIO/projetos/tsumu.html">
+  <meta property="og:title" content="Tsumu — Letícia Garcia">
+  <meta property="og:description" content="Tsumu, app de clube do livro ao vivo que equilibra o silêncio e a troca de ideias. Identidade, sistema visual e interface de um projeto em grupo.">
+  <meta property="og:image" content="https://SEU-DOMINIO/assets/img/tsumu/capa.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,900;1,900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Não editar o bloco @theme: é igual em todas as páginas do site. -->
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Inter", Arial, Helvetica, sans-serif;
+      --color-creme:   #FFF9EB;
+      --color-navy:    #1B1435;
+      --color-magenta: #E62070;
+      --color-laranja: #E9571B;
+      --color-amarelo: #FBBC12;
+      --color-roxo:    #5E4A97;
+      --text-hero:    120px;
+      --text-title:    72px;
+      --text-section:  48px;
+    }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; }
+
+    /* faixa rolante do @letsketches — duas cópias idênticas fecham o loop */
+    @keyframes faixa {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .animate-faixa { animation: faixa 30s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-faixa { animation: none; }
+    }
+
+    /* ---- grade de telas: colunas na diagonal que sobem e descem com o scroll ---- */
+    .telas-cena   { --tela-l: clamp(112px, 13vw, 220px); --vao: calc(var(--tela-l) * 0.057); }
+    .telas-palco  { transform: rotate(-8deg) translateZ(0); }
+    .telas-coluna { width: var(--tela-l); transform: translate3d(0, var(--desloca, 0px), 0); }
+    .telas-coluna img { width: 100%; aspect-ratio: 211 / 459; object-fit: cover; }
+  </style>
+</head>
+
+<body class="bg-creme text-navy font-sans">
+
+<!-- ====== FAIXA DE GRADIENTE ====== -->
+<!-- Fio de 24px no topo, com as cores da marca. -->
+<div class="h-6 w-full bg-gradient-to-r from-magenta via-laranja to-roxo" aria-hidden="true"></div>
+
+<!-- ====== HEADER ====== -->
+<!-- Igual em todos os cases. Não editar. -->
+<header class="max-w-[1280px] mx-auto px-5 lg:px-20 py-5 lg:py-8 flex items-center justify-between gap-4">
+  <a href="../index.html" class="shrink-0">
+    <img src="../assets/brand/logo-let.svg" alt="Let Design — Letícia Garcia, designer e ilustradora"
+         class="h-8 min-[360px]:h-10 lg:h-[76px] w-auto">
+  </a>
+
+  <nav class="flex items-center gap-1.5 lg:gap-7 font-semibold text-[10px] min-[360px]:text-xs lg:text-base tracking-tight uppercase">
+    <a href="../sobre.html"
+       class="border-2 border-navy rounded-full px-2 min-[360px]:px-2.5 lg:px-4 py-1.5 hover:bg-navy hover:text-creme transition-colors"
+       data-pt="Sobre" data-en="About"></a>
+    <a href="../contato.html"
+       class="border-2 border-navy rounded-full px-2 min-[360px]:px-2.5 lg:px-4 py-1.5 hover:bg-navy hover:text-creme transition-colors"
+       data-pt="Contato" data-en="Contact"></a>
+
+    <button id="lang-toggle"
+            class="shrink-0 font-black border-2 border-navy rounded-full px-2 min-[360px]:px-2.5 lg:px-4 py-1.5 hover:bg-navy hover:text-creme transition-colors">
+      EN
+    </button>
+  </nav>
+</header>
+
+<!-- ====== TÍTULO ====== -->
+<!-- A categoria usa a cor de acento do case: roxo (Design), magenta (Ilustração),
+     laranja (Design + Ilustração). Se a categoria for só "Design", ela é igual nos dois
+     idiomas — nesse caso troque o span por texto solto, sem data-pt. -->
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 pt-10 pb-14">
+  <span class="font-semibold text-sm uppercase tracking-tight text-laranja"
+        data-pt="Design + ilustração" data-en="Design + illustration"></span>
+
+  <h1 class="mt-4 font-black text-5xl lg:text-title leading-none tracking-tighter">Tsumu</h1>
+
+  <p class="mt-8 text-lg lg:text-xl leading-relaxed whitespace-pre-wrap"
+     data-pt="Um clube do livro ao vivo que equilibra o silêncio e a troca de ideias. O Tsumu junta leitores em salas com hora marcada: todo mundo lê ao mesmo tempo, em silêncio, e a conversa só abre nas pausas. As duas partes da sessão se chamam silêncio e quebra do silêncio.
+O nome vem do japonês 積む, empilhar, e carrega a metáfora que sustenta o projeto inteiro: a pilha de livros na mesa, em uso, e não a estante arrumada. Essa pilha virou a própria interface, com os livros se sobrepondo, inclinando e desfocando conforme você mexe neles.
+Projeto em grupo, levado do conceito à apresentação final ao longo de quatro entregas de aula."
+     data-en="A live book club that balances silence and conversation. Tsumu gathers readers in rooms with a set time: everyone reads at once, in silence, and talk only opens during the breaks. The two halves of a session are called silence and breaking the silence.
+The name comes from the Japanese 積む, to stack, and carries the metaphor the whole project rests on: the pile of books on the table, in use, rather than the tidy shelf. That pile became the interface itself, with books overlapping, tilting and blurring as you move them around.
+A group project, taken from concept to final presentation across four class deliveries."></p>
+
+  <p class="mt-6 text-sm opacity-60 whitespace-pre-wrap"
+     data-pt="Projeto em grupo do curso Design visual para produtos digitais, na escola Aprender Design.
+Integrantes: Letícia Garcia Ribeiro, Elias Junior, Helena Araujo e Ana Clara Bianchi."
+     data-en="A group project from the course Design visual para produtos digitais at Aprender Design.
+Team: Letícia Garcia Ribeiro, Elias Junior, Helena Araujo and Ana Clara Bianchi."></p>
+</section>
+
+<!-- ====== FICHA ====== -->
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 pb-20">
+  <dl class="grid grid-cols-2 md:grid-cols-3 gap-x-6 lg:gap-x-24 gap-y-8 border-t-2 border-navy/10 pt-10">
+    <div>
+      <dt class="font-semibold text-xs uppercase tracking-tight opacity-50" data-pt="Ano" data-en="Year"></dt>
+      <dd class="mt-2 font-semibold">2026</dd>
+    </div>
+    <div>
+      <dt class="font-semibold text-xs uppercase tracking-tight opacity-50" data-pt="Categoria" data-en="Category"></dt>
+      <dd class="mt-2 font-semibold"
+          data-pt="Design de interface, identidade visual e ilustração"
+          data-en="Interface design, visual identity and illustration"></dd>
+    </div>
+    <div>
+      <dt class="font-semibold text-xs uppercase tracking-tight opacity-50" data-pt="Ferramentas" data-en="Tools"></dt>
+      <dd class="mt-2 font-semibold">Figma, Illustrator</dd>
+    </div>
+  </dl>
+</section>
+
+<!-- ====== ABERTURA ====== -->
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 pb-16 lg:pb-24">
+  <figure class="rounded-lg overflow-hidden bg-navy/5">
+    <img src="../assets/img/tsumu/abertura.webp"
+         alt="Tela de abertura do Tsumu sobre fundo bege: o logotipo com três livros empilhados ao centro, entre duas ilustrações em linha preta: um rapaz sentado no chão com um livro apoiado nos joelhos e uma moça de cabelo longo segurando um livro aberto, os dois voltados um para o outro"
+         class="w-full object-cover">
+  </figure>
+</section>
+
+
+<!-- ====== O NOME ====== -->
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 pb-16 lg:pb-24 flex flex-col gap-10 lg:gap-16">
+  <div>
+    <h2 class="font-black text-3xl lg:text-section tracking-tighter"
+        data-pt="O nome" data-en="The name"></h2>
+    <p class="mt-6 text-lg leading-relaxed"
+       data-pt="Tsumu é um nome curto e está na mesma família de tsundoku, a palavra japonesa para os livros que a gente compra e deixa empilhados sem ler. O logotipo fecha a ideia sem desenhar nada além dela: três livros vistos de lado, um sobre o outro."
+       data-en="Tsumu is a short name, and it sits in the same family as tsundoku, the Japanese word for the books we buy and leave stacked unread. The logo closes the idea without drawing anything beyond it: three books seen from the side, one on top of the other."></p>
+  </div>
+
+  <figure class="rounded-lg overflow-hidden bg-navy/5">
+    <img loading="lazy" decoding="async" src="../assets/img/tsumu/nome-tsumu.webp"
+         alt="Slide escuro explicando o nome, com “tsumu: empilhar” e “Do japonês 積む: empilhar, acumular. O nome comunica com a metáfora central do app: a pilha de livros na mesa”, ao lado de três livros claros empilhados em perspectiva"
+         class="w-full object-cover">
+  </figure>
+
+  <figure class="rounded-lg overflow-hidden bg-navy/5">
+    <img loading="lazy" decoding="async" src="../assets/img/tsumu/marca-app.webp"
+         alt="À esquerda, o ícone do app sobre fundo escuro: quadrado bege de cantos arredondados com os três livros empilhados e um balão vermelho de notificação marcando 2. À direita, uma mão segurando o celular com a home aberta na saudação “Boa noite, Marina. O que vamos ler hoje?”"
+         class="w-full object-cover">
+  </figure>
+</section>
+
+
+<!-- ====== PROCESSO ====== -->
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 pb-16 lg:pb-24 flex flex-col gap-10 lg:gap-16">
+  <div>
+    <h2 class="font-black text-3xl lg:text-section tracking-tighter"
+        data-pt="Processo" data-en="Process"></h2>
+    <p class="mt-6 text-lg leading-relaxed"
+       data-pt="O projeto andou em três entregas de aula, com o grupo revisando entre uma e outra. O ponto de partida foi o Silent Book Club, e o princípio que ficou do começo ao fim foi o de lentidão intencional: interação no ritmo de virar uma página."
+       data-en="The project moved through three class deliveries, with the group reviewing in between. The starting point was Silent Book Club, and the principle that held from beginning to end was intentional slowness: interaction at the pace of turning a page."></p>
+  </div>
+
+  <figure>
+    <div class="rounded-lg overflow-hidden bg-navy/5">
+      <img loading="lazy" decoding="async" src="../assets/img/tsumu/processo-aula-1.webp"
+           alt="Prancha da primeira aula sobre fundo preto, com cinco quadros lado a lado rotulados Typography, Colors, Shapes, Images e Space, com amostras de texto, uma paleta em faixas, retângulos e círculos bege, a capa do livro Duna e uma grade de pontos de espaçamento"
+           class="w-full object-contain">
+    </div>
+  </figure>
+
+</section>
+
+
+<!-- ====== SISTEMA VISUAL ====== -->
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 pb-16 lg:pb-24">
+  <h2 class="font-black text-3xl lg:text-section tracking-tighter"
+      data-pt="Sistema visual" data-en="Visual system"></h2>
+  <p class="mt-6 text-lg leading-relaxed"
+     data-pt="Piazzolla, serifada moderna e angulada, nos títulos; Plus Jakarta Sans no resto. Grafite quase preto sobre bege claro sustentam a base, e a cor forte não é fixa: ela vem da capa do livro daquela sessão, o que faz a mesma tela mudar de temperatura conforme o que se está lendo. As formas são retângulos inclinados, que simulam tridimensionalidade em duas dimensões, e as imagens do app são as próprias capas."
+     data-en="Piazzolla, a modern angular serif, for headings; Plus Jakarta Sans for everything else. Near-black graphite on light beige holds the base, and the strong colour isn't fixed: it comes from the cover of that session's book, so the same screen changes temperature according to what is being read. The shapes are tilted rectangles that fake three dimensions in two, and the app's images are the covers themselves."></p>
+
+  <div data-carousel data-interval="4000" class="mt-10">
+    <div class="flex gap-3 lg:gap-4" data-carousel-track>
+      <div class="h-[6px] flex-1 rounded-full bg-laranja/25 overflow-hidden" data-carousel-segment>
+        <div class="h-full w-0 bg-laranja rounded-full" data-carousel-fill></div>
+      </div>
+      <div class="h-[6px] flex-1 rounded-full bg-laranja/25 overflow-hidden" data-carousel-segment>
+        <div class="h-full w-0 bg-laranja rounded-full" data-carousel-fill></div>
+      </div>
+      <div class="h-[6px] flex-1 rounded-full bg-laranja/25 overflow-hidden" data-carousel-segment>
+        <div class="h-full w-0 bg-laranja rounded-full" data-carousel-fill></div>
+      </div>
+      <div class="h-[6px] flex-1 rounded-full bg-laranja/25 overflow-hidden" data-carousel-segment>
+        <div class="h-full w-0 bg-laranja rounded-full" data-carousel-fill></div>
+      </div>
+    </div>
+
+    <div class="mt-4 lg:mt-6 relative rounded-lg overflow-hidden bg-navy/5 aspect-[16/9] cursor-zoom-in" data-carousel-viewport>
+      <img src="../assets/img/tsumu/sistema-tipografia.webp"
+           alt="Prancha de tipografia: “Piazzolla Light” em serifada, com o alfabeto em maiúsculas e minúsculas, e abaixo “Plus Jakarta Sans” em sem serifa com o mesmo alfabeto"
+           class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+           data-carousel-slide>
+      <img loading="lazy" decoding="async" src="../assets/img/tsumu/sistema-cores.gif"
+           alt="Prancha de cores animada: as faixas de vermelho forte, branco quebrado, bege claro e grafite quase preto entram e saem na metade direita do slide"
+           class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700"
+           data-carousel-slide>
+      <img loading="lazy" decoding="async" src="../assets/img/tsumu/sistema-formas.webp"
+           alt="Prancha de formas: blocos grafite em quadriláteros levemente inclinados, montando a estrutura de uma tela: um livro em perspectiva no topo, área de capa, cartões de sala e uma barra larga embaixo"
+           class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700"
+           data-carousel-slide>
+      <img loading="lazy" decoding="async" src="../assets/img/tsumu/sistema-imagens.webp"
+           alt="Prancha de imagens: capas de livros espalhadas e levemente giradas sobre o bege, entre elas Os perigos de fumar na cama, A cabeça do santo, The Handmaid's Tale e Foi acabar bem na nossa vez"
+           class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700"
+           data-carousel-slide>
+
+      <button type="button"
+              class="absolute left-3 lg:left-4 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center h-9 w-9 lg:h-11 lg:w-11 rounded-full bg-creme/90 text-navy hover:bg-creme transition-colors"
+              data-carousel-prev aria-label="Imagem anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 lg:h-6 lg:w-6"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button type="button"
+              class="absolute right-3 lg:right-4 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center h-9 w-9 lg:h-11 lg:w-11 rounded-full bg-creme/90 text-navy hover:bg-creme transition-colors"
+              data-carousel-next aria-label="Próxima imagem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 lg:h-6 lg:w-6"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====== AS TELAS ====== -->
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 pb-16 lg:pb-24">
+  <h2 class="font-black text-3xl lg:text-section tracking-tighter"
+      data-pt="As telas" data-en="The screens"></h2>
+
+  <figure class="mt-10 rounded-lg overflow-hidden bg-navy/5">
+    <img loading="lazy" decoding="async" src="../assets/img/tsumu/clube-ao-vivo.webp"
+         alt="Slide com a frase “Um clube do livro ao vivo que equilibra o silêncio e a troca de ideias” à esquerda e, à direita, um celular deitado mostrando a home com capas de livros empilhadas e a lista de salas abertas"
+         class="w-full object-cover">
+  </figure>
+
+</section>
+
+
+<!-- ====== GRADE DE TELAS ====== -->
+<!-- As telas são 28 arquivos separados montados em colunas por CSS, e não uma imagem
+     achatada da grade: assim cada tela chega na resolução nativa de 440x956.
+     O palco gira 8 graus, igual ao Figma, e o script empurra cada coluna para cima ou
+     para baixo conforme a seção atravessa a janela, até acabarem as telas. -->
+<section class="pb-16 lg:pb-24">
+  <div class="telas-cena relative w-full overflow-hidden bg-navy h-[70vh] min-h-[380px] max-h-[860px]"
+       data-telas role="img" aria-label="Grade com 28 telas do aplicativo Tsumu, inclinadas na diagonal">
+    <div class="telas-palco absolute -inset-y-[45%] -inset-x-[12%] flex justify-center gap-[var(--vao)]">
+      <div class="telas-coluna shrink-0 flex flex-col gap-[var(--vao)]"
+           data-telas-coluna data-fase="0.722">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c0-1-mesa-organizada.webp"
+             alt="Tela do Tsumu: a mesa com as capas empilhadas e organizadas" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c0-2-sala-leitura-handmaid.webp"
+             alt="Tela do Tsumu: sala de leitura com a capa de The Handmaid’s Tale e o cronômetro" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c0-3-home-menu.webp"
+             alt="Tela do Tsumu: a home com o menu lateral aberto" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c0-4-conversa-santo-1msg.webp"
+             alt="Tela do Tsumu: quebra do silêncio com a primeira mensagem no chat" class="block">
+      </div>
+      <div class="telas-coluna shrink-0 flex flex-col gap-[var(--vao)]"
+           data-telas-coluna data-fase="0.17">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c1-1-antessala-santo.webp"
+             alt="Tela do Tsumu: antessala da sala de A cabeça do santo, em amarelo" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c1-2-conversa-aberta.webp"
+             alt="Tela do Tsumu: quebra do silêncio com a conversa aberta" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c1-3-mesa-baguncada-menu.webp"
+             alt="Tela do Tsumu: a mesa bagunçada com o menu aberto" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c1-4-sala-leitura-600.webp"
+             alt="Tela do Tsumu: sala de leitura marcando 6:00 até a conversa" class="block">
+      </div>
+      <div class="telas-coluna shrink-0 flex flex-col gap-[var(--vao)]"
+           data-telas-coluna data-fase="0.508">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c2-1-sala-leitura-santo.webp"
+             alt="Tela do Tsumu: sala de leitura de A cabeça do santo, em amarelo" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c2-2-abertura-pilha.webp"
+             alt="Tela do Tsumu: tela de abertura com a pilha de livros e o halo" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c2-3-antessala-handmaid.webp"
+             alt="Tela do Tsumu: antessala de The Handmaid’s Tale, em vermelho" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c2-4-home-entrada-livros.webp"
+             alt="Tela do Tsumu: a home com os livros entrando na tela" class="block">
+      </div>
+      <div class="telas-coluna shrink-0 flex flex-col gap-[var(--vao)]"
+           data-telas-coluna data-fase="0.849">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c3-1-sala-leitura.webp"
+             alt="Tela do Tsumu: sala de leitura de Os perigos de fumar na cama, em vermelho" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c3-2-home.webp"
+             alt="Tela do Tsumu: a home com a saudação e a lista de salas abertas" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c3-3-conversa-handmaid.webp"
+             alt="Tela do Tsumu: quebra do silêncio na sala de The Handmaid’s Tale" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c3-4-antessala-concluida-santo.webp"
+             alt="Tela do Tsumu: antessala com a sessão concluída e o carimbo de biblioteca" class="block">
+      </div>
+      <div class="telas-coluna shrink-0 flex flex-col gap-[var(--vao)]"
+           data-telas-coluna data-fase="0.297">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c4-1-conversa-santo.webp"
+             alt="Tela do Tsumu: quebra do silêncio na sala de A cabeça do santo" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c4-2-mesa-baguncada.webp"
+             alt="Tela do Tsumu: a mesa bagunçada, com as capas espalhadas e giradas" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c4-3-sala-leitura-santo-100.webp"
+             alt="Tela do Tsumu: sala de A cabeça do santo marcando 1:00" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c4-4-home-abrindo-handmaid.webp"
+             alt="Tela do Tsumu: a home abrindo a sala de The Handmaid’s Tale" class="block">
+      </div>
+      <div class="telas-coluna shrink-0 flex flex-col gap-[var(--vao)]"
+           data-telas-coluna data-fase="0.595">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c5-1-antessala-cabecalho.webp"
+             alt="Tela do Tsumu: antessala com o cabeçalho da sessão e os participantes" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c5-2-sala-leitura-handmaid-600.webp"
+             alt="Tela do Tsumu: sala de The Handmaid’s Tale marcando 6:00" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c5-3-mesa-organizada-menu.webp"
+             alt="Tela do Tsumu: a mesa organizada com o menu aberto" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c5-4-conversa-2msg.webp"
+             alt="Tela do Tsumu: quebra do silêncio com duas mensagens no chat" class="block">
+      </div>
+      <div class="telas-coluna shrink-0 flex flex-col gap-[var(--vao)]"
+           data-telas-coluna data-fase="0.042">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c6-1-home-abrindo-santo.webp"
+             alt="Tela do Tsumu: a home abrindo a sala de A cabeça do santo" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c6-2-antessala-concluida-handmaid.webp"
+             alt="Tela do Tsumu: sessão concluída na sala de The Handmaid’s Tale" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c6-3-antessala-concluida.webp"
+             alt="Tela do Tsumu: sessão concluída, com o resumo da leitura" class="block">
+        <img loading="lazy" decoding="async" src="../assets/img/tsumu/telas/c6-4-mesa-menu-fechando.webp"
+             alt="Tela do Tsumu: a mesa com o menu fechando, voltando para a home" class="block">
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====== RESULTADO ====== -->
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 pb-16 lg:pb-24">
+  <div class="grid grid-cols-1 md:grid-cols-[1fr_360px] gap-8 lg:gap-16 items-start">
+    <div>
+      <h2 class="font-black text-3xl lg:text-section tracking-tighter"
+          data-pt="Resultado" data-en="Outcome"></h2>
+      <p class="mt-6 text-lg leading-relaxed"
+         data-pt="O fluxo foi mantido curto de propósito: a home, o hub de salas abertas, a experiência dentro da sessão e a busca de livros. Agenda futura ficou de fora, porque uma sala ou está ao vivo, ou está prestes a começar. Dentro da sessão, leitura e conversa nunca dividem a tela: o silêncio mostra pouca coisa, com trilha e tempo restante, e o chat só aparece na quebra, quando o cronômetro deixa."
+         data-en="The flow was deliberately kept short: the home, the hub of open rooms, the in-session experience and book search. A future schedule was left out, because a room is either live or about to start. Inside a session, reading and talking never share the screen: silence shows very little, with a soundtrack and the time left, and the chat only appears in the break, when the timer allows."></p>
+      <p class="mt-6 text-lg leading-relaxed"
+         data-pt="Na avaliação final, o empilhamento e a interação com os livros foram apontados como os pontos mais fortes do projeto, e o conceito foi considerado singular e bem fechado."
+         data-en="In the final critique, the stacking and the interaction with the books were singled out as the project's strongest points, and the concept was considered distinctive and well resolved."></p>
+    </div>
+
+    <figure class="w-full max-w-[360px] mx-auto md:mx-0">
+      <div class="rounded-lg overflow-hidden bg-navy/5 aspect-[441/956]">
+        <video src="../assets/img/tsumu/prototipo.mp4"
+               poster="../assets/img/tsumu/prototipo-poster.webp"
+               class="w-full h-full object-cover"
+               controls muted loop playsinline preload="none"
+               aria-label="Gravação do protótipo do Tsumu: a pilha de livros sendo manipulada na mesa, a entrada na sala de leitura e a passagem do silêncio para a quebra do silêncio"></video>
+      </div>
+    </figure>
+  </div>
+</section>
+
+
+<!-- ====== FAIXA @LETSKETCHES ====== -->
+<!-- Duas cópias com 10 itens cada. As metades precisam ser idênticas: a animação
+     anda -50%, então qualquer diferença faz o loop dar um salto. Não editar. -->
+<div class="bg-laranja text-navy overflow-hidden py-3 lg:py-4 select-none" aria-hidden="true">
+  <div class="flex w-max animate-faixa">
+    <span class="flex items-center shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"></span>
+    <span class="flex items-center shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="../assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"></span>
+  </div>
+</div>
+
+<!-- ====== PRÓXIMO PROJETO ====== -->
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 py-16 lg:py-24">
+  <a href="luna-monstrinho.html" class="group block">
+    <span class="font-semibold text-sm uppercase tracking-tight opacity-50"
+          data-pt="Próximo projeto" data-en="Next project"></span>
+    <span class="mt-3 block font-black text-3xl lg:text-title tracking-tighter group-hover:text-magenta transition-colors">
+      Luna e o Monstrinho →
+    </span>
+  </a>
+</section>
+
+<!-- ====== FOOTER ====== -->
+<footer class="max-w-[1280px] mx-auto px-5 lg:px-20 pb-20">
+  <div class="flex flex-wrap items-center justify-between gap-6 text-sm font-semibold uppercase tracking-tight">
+    <nav class="flex gap-6">
+      <a href="https://www.behance.net/letsketches" target="_blank" rel="noopener noreferrer" class="hover:text-magenta transition-colors">Behance</a>
+      <a href="https://www.instagram.com/letsketches/" target="_blank" rel="noopener noreferrer" class="hover:text-magenta transition-colors">Instagram</a>
+      <a href="https://www.linkedin.com/in/let%C3%ADcia-garcia-ribeiro/" target="_blank" rel="noopener noreferrer" class="hover:text-magenta transition-colors">LinkedIn</a>
+    </nav>
+    <span class="opacity-50">© 2026 Letícia Garcia</span>
+  </div>
+</footer>
+
+<!-- ====== LIGHTBOX ====== -->
+<!-- Overlay compartilhado por todos os carrosséis da página. Não editar.
+     Pode ficar mesmo que a página não tenha carrossel. -->
+<div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy/95 p-4 lg:p-10" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+  <button type="button" id="lightbox-close"
+          class="absolute top-4 right-4 lg:top-8 lg:right-8 flex items-center justify-center h-10 w-10 lg:h-12 lg:w-12 rounded-full bg-creme/10 text-creme hover:bg-creme/20 transition-colors"
+          aria-label="Fechar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 lg:h-6 lg:w-6"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+  <div id="lightbox-content" class="flex gap-0.5 max-w-full max-h-full"></div>
+</div>
+
+<!-- Troca de idioma. Igual em todas as páginas. Não editar. -->
+<script>
+  (function () {
+    const btn = document.getElementById('lang-toggle');
+    let lang = localStorage.getItem('lang') || 'pt';
+    function apply(l) {
+      document.querySelectorAll('[data-pt]').forEach(el => { el.textContent = el.dataset[l]; });
+      document.documentElement.lang = l === 'pt' ? 'pt-BR' : 'en';
+      btn.textContent = l === 'pt' ? 'EN' : 'PT';
+      localStorage.setItem('lang', l);
+    }
+    btn.addEventListener('click', () => { lang = lang === 'pt' ? 'en' : 'pt'; apply(lang); });
+    apply(lang);
+  })();
+</script>
+
+<!-- Carrossel de imagens: barra de progresso tipo stories, setas e clique pra ampliar.
+     Igual em todas as páginas. Não editar. -->
+<script>
+  (function () {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---- lightbox compartilhado ----
+    const lightbox = document.getElementById('lightbox');
+    const lightboxContent = document.getElementById('lightbox-content');
+    const lightboxClose = document.getElementById('lightbox-close');
+    let onLightboxClose = null;
+
+    function openLightbox(slide, onClose) {
+      if (!lightbox) return;
+      lightboxContent.innerHTML = '';
+      const imgs = slide.tagName === 'IMG' ? [slide] : Array.from(slide.querySelectorAll('img'));
+      // pranchas coladas na vertical abrem empilhadas, do jeito que aparecem na página
+      const empilhado = imgs.length > 1 && imgs.every((img, i, todas) =>
+        i === 0 || Math.abs(img.getBoundingClientRect().left - todas[0].getBoundingClientRect().left) < 4);
+      lightboxContent.classList.toggle('flex-col', empilhado);
+      lightboxContent.classList.toggle('overflow-y-auto', empilhado);
+      imgs.forEach((img) => {
+        const clone = document.createElement('img');
+        clone.src = img.currentSrc || img.src;
+        clone.alt = img.alt;
+        clone.className = empilhado ? 'max-w-full object-contain' : 'max-h-[85vh] max-w-full object-contain';
+        lightboxContent.appendChild(clone);
+      });
+      onLightboxClose = onClose || null;
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      if (!lightbox || lightbox.classList.contains('hidden')) return;
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (onLightboxClose) { onLightboxClose(); onLightboxClose = null; }
+    }
+
+    if (lightbox) {
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+    }
+
+    // ---- clique para ampliar em QUALQUER imagem de conteúdo, não só nas do carrossel ----
+    // Vale para toda <figure> do miolo. Ficam de fora: as do carrossel (que já têm o
+    // seu próprio clique), a colagem de ícones soltos e os retratos de equipe.
+    document.querySelectorAll('section figure').forEach((figura) => {
+      if (figura.closest('[data-carousel]')) return;
+      if (!figura.querySelector('img')) return;
+      figura.classList.add('cursor-zoom-in');
+      figura.addEventListener('click', (e) => {
+        if (e.target.closest('video, a, button')) return;
+        openLightbox(figura);
+      });
+    });
+
+    // ---- cada carrossel roda seu próprio loop, sem setInterval duplicado ----
+    document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+      const slides = Array.from(carousel.querySelectorAll('[data-carousel-slide]'));
+      const fills = Array.from(carousel.querySelectorAll('[data-carousel-fill]'));
+      const viewport = carousel.querySelector('[data-carousel-viewport]');
+      const prevBtn = carousel.querySelector('[data-carousel-prev]');
+      const nextBtn = carousel.querySelector('[data-carousel-next]');
+      const duration = Number(carousel.dataset.interval) || 4000;
+      if (slides.length < 2) return;
+
+      let index = 0;
+      let elapsed = 0;
+      let lastTime = null;
+      let playing = !reduceMotion;
+
+      function render() {
+        slides.forEach((slide, n) => { slide.style.opacity = n === index ? '1' : '0'; });
+        fills.forEach((fill, n) => {
+          if (n < index) fill.style.width = '100%';
+          else if (n > index) fill.style.width = '0%';
+          else fill.style.width = (reduceMotion || !playing) ? '100%' : `${(elapsed / duration) * 100}%`;
+        });
+      }
+
+      function goTo(next) {
+        index = (next + slides.length) % slides.length;
+        elapsed = 0;
+        render();
+      }
+
+      function frame(time) {
+        if (lastTime === null) lastTime = time;
+        const delta = time - lastTime;
+        lastTime = time;
+        if (playing) {
+          elapsed += delta;
+          if (elapsed >= duration) {
+            goTo(index + 1);
+          } else {
+            fills[index].style.width = `${(elapsed / duration) * 100}%`;
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      render();
+      if (!reduceMotion) requestAnimationFrame(frame);
+
+      carousel.addEventListener('mouseenter', () => { playing = false; });
+      carousel.addEventListener('mouseleave', () => { playing = !reduceMotion; lastTime = null; });
+
+      prevBtn?.addEventListener('click', (e) => { e.stopPropagation(); goTo(index - 1); });
+      nextBtn?.addEventListener('click', (e) => { e.stopPropagation(); goTo(index + 1); });
+
+      viewport?.addEventListener('click', (e) => {
+        if (e.target.closest('[data-carousel-prev],[data-carousel-next]')) return;
+        playing = false;
+        openLightbox(slides[index], () => { playing = !reduceMotion; lastTime = null; });
+      });
+    });
+  })();
+</script>
+
+<!-- Grade de telas: cada coluna sobe ou desce conforme a seção atravessa a janela.
+     Duas coisas são resolvidas no script porque dependem do tamanho da tela: quantas
+     colunas cabem no palco girado, e quantas telas cada coluna precisa para ter folga
+     de movimento. As duas se resolvem repetindo as 28 telas que já estão no HTML, então
+     nada a mais é baixado. Colunas pares vão num sentido e ímpares no outro. -->
+<script>
+  (function () {
+    const cena = document.querySelector('[data-telas]');
+    if (!cena) return;
+    const palco = cena.querySelector('.telas-palco');
+    const colunas = Array.from(cena.querySelectorAll('[data-telas-coluna]'));
+    if (!colunas.length || !palco) return;
+
+    const originais = colunas.slice();
+    // lista única das 28 telas, na ordem em que aparecem no HTML
+    const acervo = Array.from(cena.querySelectorAll('img')).map((img) => img);
+    const CURSO = 0.72;   // fração da folga percorrida do começo ao fim da seção
+    const ESCALONA = 0.2; // fração da folga usada para defasar as colunas entre si
+
+    let folgas = [];
+    let pendente = false;
+
+    function alturaPalco() {
+      // o palco é girado, então a caixa que ele realmente ocupa é maior que o layout
+      return palco.getBoundingClientRect().height;
+    }
+
+    function completarColunas() {
+      const larguraCol = originais[0].offsetWidth;
+      const vao = parseFloat(getComputedStyle(palco).columnGap) || 0;
+      if (!larguraCol) return;
+      const precisa = Math.ceil((palco.offsetWidth + larguraCol) / (larguraCol + vao));
+      while (colunas.length > originais.length && colunas.length > precisa) {
+        colunas.pop().remove();
+      }
+      while (colunas.length < precisa) {
+        const copia = originais[colunas.length % originais.length].cloneNode(true);
+        copia.setAttribute('aria-hidden', 'true');
+        palco.appendChild(copia);
+        colunas.push(copia);
+      }
+    }
+
+    function completarTelas() {
+      const minimo = alturaPalco() * 2;
+      colunas.forEach((col, i) => {
+        let proxima = (i * 4 + col.children.length) % acervo.length;
+        let guarda = 0;
+        while (col.scrollHeight < minimo && guarda < 24) {
+          const copia = acervo[proxima].cloneNode(true);
+          copia.setAttribute('aria-hidden', 'true');
+          copia.loading = 'lazy';
+          col.appendChild(copia);
+          proxima = (proxima + 1) % acervo.length;
+          guarda++;
+        }
+      });
+    }
+
+    function medir() {
+      const alturaP = alturaPalco();
+      folgas = colunas.map((col) => Math.max(0, col.scrollHeight - alturaP));
+    }
+
+    function posicionar() {
+      pendente = false;
+      const caixa = cena.getBoundingClientRect();
+      const janela = window.innerHeight || document.documentElement.clientHeight;
+      // 0 quando o topo da cena chega no rodapé da janela, 1 quando o rodapé sai pelo topo
+      const bruto = (janela - caixa.top) / (janela + caixa.height);
+      const t = Math.min(1, Math.max(0, bruto));
+
+      colunas.forEach((col, i) => {
+        const folga = folgas[i] || 0;
+        if (!folga) { col.style.setProperty('--desloca', '0px'); return; }
+        const fase = parseFloat(col.dataset.fase) || 0;
+        const base = fase * ESCALONA;
+        const sobe = i % 2 === 0;
+        const alvo = sobe ? base + t * CURSO : base + (1 - t) * CURSO;
+        col.style.setProperty('--desloca', (-folga * alvo).toFixed(1) + 'px');
+      });
+    }
+
+    function aoRolar() {
+      if (pendente) return;
+      pendente = true;
+      requestAnimationFrame(posicionar);
+    }
+
+    function recalcular() {
+      completarColunas();
+      completarTelas();
+      medir();
+      posicionar();
+    }
+
+    recalcular();
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    window.addEventListener('resize', recalcular);
+    // as telas entram com lazy-loading: remede quando cada uma chega
+    cena.querySelectorAll('img').forEach((img) => {
+      if (img.complete) return;
+      img.addEventListener('load', () => { medir(); aoRolar(); }, { once: true });
+    });
+  })();
+</script>
+
+</body>
+</html>
