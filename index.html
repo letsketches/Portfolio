@@ -27,7 +27,17 @@
 
   <!-- Antes de pintar: se a apresentação já rodou nesta visita, marca o html e o
        CSS abaixo tira a seção do caminho, sem piscar nada na tela. -->
-  <script>try { if (sessionStorage.getItem('apresentacao-vista') === '1') document.documentElement.classList.add('sem-intro'); } catch (e) {}</script>
+  <!-- A apresentação de abertura é de entrada. Isto corre antes do primeiro
+       quadro: se ela já rodou nesta visita, ou se foi pedido menos movimento,
+       ela nem chega a ser pintada; se vai rodar, a rolagem já começa travada. -->
+  <script>
+    (function () {
+      var pular = false;
+      try { pular = sessionStorage.getItem('apresentacao-vista') === '1'; } catch (e) {}
+      if (!pular && matchMedia('(prefers-reduced-motion: reduce)').matches) pular = true;
+      if (!pular) document.documentElement.classList.add('intro-ativa');
+    })();
+  </script>
 
   <!-- Lenis: smooth scroll em toda a página. https://github.com/darkroomengineering/lenis -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.css">
@@ -90,35 +100,30 @@
     .peca:hover { z-index: 20; box-shadow: 0 12px 32px rgb(27 20 53 / 0.22); }
     #palco:hover .peca:not(:hover) { filter: saturate(0.55) opacity(0.7); }
     .peca:focus-visible { outline: 3px solid var(--color-magenta); outline-offset: 3px; z-index: 20; }
-    /* A apresentação é uma camada por cima da home. A margem negativa faz a home
-       começar junto com o último quadro da apresentação, então quando a camada
-       some por opacidade o topo da home já está exatamente ali atrás. */
-    #apresentacao   { position: relative; z-index: 10; margin-bottom: -100vh; }
-    /* a apresentação é de entrada: rodou uma vez, sai do documento e não volta */
-    html.sem-intro #apresentacao { display: none; }
-    /* Sem ancoragem de rolagem nesta página. Quando a apresentação sai do
-       documento, o Chrome ajusta a rolagem sozinho e depois desfaz o ajuste,
-       e o resultado brigava com o Lenis. Desligada, só o script mexe. */
-    html { overflow-anchor: none; }
-    #palco { will-change: transform, filter; }
-    #home-conteudo  { z-index: 0; }
-    #area-intro     { touch-action: pan-y; background: var(--color-creme);
-                      will-change: opacity; }
-    #palco { will-change: transform, opacity; }
+    /* A apresentação é uma camada fixa por cima de tudo, fora do fluxo do
+       documento: a home fica montada embaixo, intocada e no topo, e a rolagem
+       da página fica travada enquanto a camada está na tela. Terminado o giro,
+       a colagem se desfaz em desfoque e a camada sai do documento. */
+    /* Uma classe só comanda as duas coisas, e quem a põe é o script. Sem ela a
+       camada nem existe: se o JS não rodar, o site abre direto na home em vez
+       de ficar preso atrás de um retângulo creme. */
+    #apresentacao { display: none; }
+    html.intro-ativa #apresentacao {
+      display: block; position: fixed; inset: 0; z-index: 40;
+      background: var(--color-creme); touch-action: none; overscroll-behavior: none; }
+    /* rolagem travada enquanto a apresentação está na tela */
+    html.intro-ativa, html.intro-ativa body { overflow: hidden; height: 100%; }
+    #area-intro { will-change: opacity; }
+    #palco { will-change: transform, filter, opacity; }
     .rotulo { transform: translate(0, 0); background: var(--color-navy); color: var(--color-creme);
               font-weight: 600; font-size: 14px; letter-spacing: -0.35px;
               padding: 7px 18px; border-radius: 999px; white-space: nowrap; z-index: 15; }
     #avatar-intro { transform-origin: center; will-change: transform, opacity; }
-    /* enquanto a apresentação está na tela, o logo do header dá lugar ao avatar central */
-    body.na-apresentacao #logo-header { opacity: 0; pointer-events: none; }
-    #logo-header { transition: opacity 300ms ease; }
     @media (max-width: 640px) { .rotulo { font-size: 11px; padding: 4px 10px; } }
     @media (prefers-reduced-motion: reduce) {
-      .peca, #logo-header { transition: none; }
-      #avatar-intro { transform: none !important; opacity: 1 !important; }
-      /* sem o fade, a home não pode ficar por baixo da camada: ela volta para
-         depois da apresentação, que fica parada e é passada rolando */
-      #apresentacao { margin-bottom: 0; }
+      .peca { transition: none; }
+      /* a apresentação é movimento: quem pede menos movimento entra direto na home */
+      html.intro-ativa #apresentacao { display: none; }
     }
   </style>
 </head>
@@ -152,14 +157,16 @@
   </nav>
 </header>
 
-<!-- ====== APRESENTAÇÃO (etapa anterior à home) ====== -->
+<!-- ====== APRESENTAÇÃO (entrada do site) ====== -->
 <!-- Colagem com as posições do Figma (Section 8, frame 2207:853). O palco tem
      1280x1107 e cada peça é posicionada em % desse retângulo, então a composição
-     escala junto com a janela. As peças giram e derivam conforme a página rola e
-     conforme o usuário arrasta com o botão pressionado; clicar amplia a peça.
-     Terminado o giro, a colagem encolhe até sumir e a home aparece. -->
-<section id="apresentacao" class="relative h-[220vh]" aria-label="Apresentação dos trabalhos">
-  <div class="sticky top-0 h-screen overflow-hidden flex items-center justify-center cursor-grab" id="area-intro">
+     escala junto com a janela. É uma camada fixa sobre a home, com a rolagem da
+     página travada: a roda, o dedo e o teclado levam o giro, arrastar com o
+     botão preso gira também e clicar amplia a peça. Terminado o giro, a colagem
+     se desfaz em desfoque, a camada sai do documento e a home aparece. Só na
+     entrada do site: rodou uma vez na visita, não volta. -->
+<section id="apresentacao" aria-label="Apresentação dos trabalhos">
+  <div class="h-full w-full overflow-hidden flex items-center justify-center cursor-grab" id="area-intro">
 
     <div id="palco"
          class="relative w-full max-w-[min(1180px,calc((100svh-160px)*1.156))] aspect-[1280/1107] mx-auto px-5 lg:px-0">
@@ -225,9 +232,16 @@
            class="absolute pointer-events-none" style="left:36.25%; top:34.87%; width:25.47%; height:27.91%">
     </div>
 
+    <!-- no toque não há roda nem ampliar: o dedo arrasta, e a dica diz isso -->
     <span id="intro-dica"
-          class="absolute bottom-8 left-1/2 -translate-x-1/2 font-semibold text-xs uppercase tracking-tight opacity-60 select-none"
-          data-pt="Role ou arraste · clique para ampliar" data-en="Scroll or drag · click to enlarge"></span>
+          class="absolute bottom-8 left-1/2 -translate-x-1/2 font-semibold text-xs uppercase tracking-tight opacity-60 select-none whitespace-nowrap">
+      <span class="hidden sm:inline" data-pt="Role para entrar · clique para ampliar" data-en="Scroll to enter · click to enlarge"></span>
+      <span class="sm:hidden" data-pt="Deslize para entrar" data-en="Swipe to enter"></span>
+    </span>
+
+    <button type="button" id="intro-entrar"
+            class="absolute bottom-7 right-5 lg:right-8 font-semibold text-[10px] lg:text-xs uppercase tracking-tight border-2 border-navy rounded-full px-3 py-1.5 hover:bg-navy hover:text-creme transition-colors"
+            data-pt="Entrar" data-en="Enter"></button>
   </div>
 </section>
 
@@ -243,9 +257,8 @@
 </div>
 
 <!-- ====== HOME ====== -->
-<!-- Fica atrás da apresentação: a seção de cima sobe 100vh com margin-bottom
-     negativa, então o primeiro quadro da home já está no lugar quando a
-     apresentação some. -->
+<!-- A home fica montada no topo do documento, intocada. A apresentação de
+     abertura é uma camada fixa por cima; quando ela sai, a home já está aqui. -->
 <div id="home-conteudo" class="relative">
 
 <!-- ====== SELETOR DESIGN / ILUSTRAÇÃO ====== -->
@@ -550,12 +563,9 @@
 
 </div><!-- /#home-conteudo -->
 
-<!-- Lenis: smooth scroll. Igual em todas as páginas, com uma diferença só aqui:
-     a instância fica em window.lenis. A apresentação de abertura precisa dela
-     para reposicionar a rolagem na hora em que tira a seção do documento. Sem
-     isso o Lenis devolve a posição antiga no quadro seguinte e vira um salto. -->
+<!-- Lenis: smooth scroll. Igual em todas as páginas. Não editar. -->
 <script>
-  window.lenis = new Lenis({
+  new Lenis({
     autoRaf: true,
     autoToggle: true,
     anchors: true,
@@ -615,11 +625,14 @@
 </script>
 
 
-<!-- Apresentação de abertura.
-     - as peças giram e derivam com a rolagem e com o arraste de botão preso
-     - clicar numa peça amplia a imagem (não navega para o projeto)
+<!-- Apresentação de abertura, só na entrada do site.
+     - é uma camada fixa sobre a home, com a rolagem da página travada
+     - a roda, o dedo e o teclado levam o giro; o botão Entrar leva o resto
+     - arrastar com o botão preso gira as peças, e clicar numa peça amplia
+       a imagem (não navega para o projeto)
      - o avatar rosa acompanha o cursor de leve
-     - terminado o giro, a colagem encolhe até sumir e a home aparece -->
+     - terminado o giro, a colagem se desfaz em desfoque, a camada sai do
+       documento e a home aparece já no topo, para não voltar nesta visita -->
 <script>
   (function () {
     const sec    = document.getElementById('apresentacao');
@@ -627,66 +640,50 @@
     const palco  = document.getElementById('palco');
     const avatar = document.getElementById('avatar-intro');
     const dica   = document.getElementById('intro-dica');
-    if (!sec || !area || !palco || !avatar) return;
-
-    // já rodou nesta visita: a seção está fora do documento, não há o que animar
-    if (document.documentElement.classList.contains('sem-intro')) return;
+    const raiz   = document.documentElement;
+    // Na dúvida, some: qualquer coisa fora do lugar tira a camada e deixa a
+    // home livre, em vez de prender quem chegou atrás dela.
+    if (!sec || !area || !palco || !avatar) { raiz.classList.remove('intro-ativa'); return; }
+    // já rodou nesta visita, ou foi pedido menos movimento
+    if (!raiz.classList.contains('intro-ativa')) return;
 
     const pecas = Array.from(palco.querySelectorAll('.peca')).map(el => ({
       el, raio: 0, ang0: 0, ox: 0, oy: 0
     }));
 
-    // Encerra a apresentação de vez. A seção sai do documento, que encolhe
-    // exatamente o que ela ocupava em fluxo, e a rolagem recua o mesmo tanto:
-    // o quadro na tela não se mexe, mas dali em diante a home é a página
-    // inteira e os filtros ficam livres. Rolar de volta não traz a colagem.
+    // Encerra a apresentação de vez: a camada sai do documento e a rolagem da
+    // página destrava. A home nunca saiu do lugar, então não há posição de
+    // rolagem para recompor: ela já está no topo, com os filtros livres. Fica
+    // registrado na visita, então nem rolar de volta nem voltar para a home na
+    // mesma visita traz a colagem outra vez.
     let encerrada = false;
     function encerrar() {
       if (encerrada) return;
       encerrada = true;
-      // Quanto a home pulou quando a seção saiu do documento. O Chrome costuma
-      // corrigir sozinho, por scroll anchoring, e aí o deslocamento dá zero; o
-      // Safari não corrige, e aí dá a altura da seção. Medir em vez de supor
-      // acerta nos dois, e evita descontar duas vezes.
-      const home = document.getElementById('home-conteudo');
-      const antes = home.getBoundingClientRect().top;
-      document.documentElement.classList.add('sem-intro');
-      document.body.classList.remove('na-apresentacao');
-      const desloc = home.getBoundingClientRect().top - antes;
-      // O destino é calculado uma vez e aplicado por último. A ordem importa:
-      // o resize do Lenis reescreve a rolagem com o valor que ele guardava, e
-      // o laço dele faz o mesmo a cada quadro. Então primeiro se avisa a altura
-      // nova, depois se reescreve o estado dele, e só então se move a página.
-      const novoY = Math.max(0, scrollY + desloc);
-      scrollTo(0, novoY);
-      if (window.lenis) {
-        if (window.lenis.resize) window.lenis.resize();
-        if (window.lenis.scrollTo) window.lenis.scrollTo(novoY, { immediate: true, force: true });
-      }
+      raiz.classList.remove('intro-ativa');
+      scrollTo(0, 0);
+      // o Lenis remede a página sozinho, mas um resize avisa na hora
+      dispatchEvent(new Event('resize'));
       try { sessionStorage.setItem('apresentacao-vista', '1'); } catch (e) {}
     }
 
-    // O Lenis anima a rolagem por conta própria e não expõe a instância, então
-    // um scrollTo no meio de uma rolagem é desfeito por ele no quadro seguinte
-    // e o encolhimento vira um salto. A saída é esperar a rolagem assentar:
-    // quando a posição fica igual em duas leituras seguidas, ninguém está
-    // animando nada e a troca passa despercebida.
-    let vigia = 0, ultimoY = -1, quietos = 0;
-    function pararVigia() { if (vigia) { clearInterval(vigia); vigia = 0; } }
-    function agendarEncerramento() {
-      if (encerrada || vigia) return;
-      ultimoY = -1; quietos = 0;
-      vigia = setInterval(() => {
-        const y = Math.round(scrollY);
-        quietos = y === ultimoY ? quietos + 1 : 0;
-        ultimoY = y;
-        if (quietos >= 2) { pararVigia(); encerrar(); }
-      }, 90);
+    // Terminado o desfoque, a colagem já não aparece e sobra um retângulo creme
+    // sobre a home: ele se apaga numa transição curta e a camada sai. Em nenhum
+    // momento as duas telas ficam legíveis ao mesmo tempo, que era o que
+    // deixava uma embaralhada na outra.
+    let apagando = false;
+    function desaparecer() {
+      if (encerrada || apagando) return;
+      apagando = true;
+      sec.style.pointerEvents = 'none';
+      sec.style.transition = 'opacity 380ms ease';
+      sec.style.opacity = '0';
+      setTimeout(encerrar, 420);
     }
 
     // Mede raio e ângulo inicial de cada peça em relação ao centro do avatar.
     // As peças orbitam esse ponto sem girar no próprio eixo, então só a
-    // translação muda — a imagem continua reta o tempo todo.
+    // translação muda, e a imagem continua reta o tempo todo.
     function medir() {
       const cx = avatar.offsetLeft + avatar.offsetWidth  / 2;
       const cy = avatar.offsetTop  + avatar.offsetHeight / 2;
@@ -701,40 +698,32 @@
       }
     }
 
-    const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // fração da rolagem em que as peças terminam de girar; daí até 1 elas encolhem
-    const FIM_GIRO = 0.68;
+    // A apresentação não é uma seção que se rola: é uma camada fixa, com a
+    // rolagem da página travada enquanto está na tela. O giro anda com a roda,
+    // com o dedo e com o teclado, e esse acumulado é o progresso. Como a home
+    // nunca sai do lugar, não há rolagem para recompor quando a camada sai.
+    const PASSO    = 1600;   // pixels de rolagem para percorrer a apresentação toda
+    const FIM_GIRO = 0.68;   // fração em que as peças terminam de girar; daí até 1 ela sai
+    let p = 0;
 
     let arrasto = 0;                  // acumulado pelo arraste
     let alvoX = 0, alvoY = 0;         // destino da perseguição do cursor
     let avX = 0, avY = 0;             // posição corrente do avatar
     let rodando = false;              // laço de animação ativo
-    let visivel = true;               // apresentação dentro da janela
+    let saindo = false;               // o resto do caminho corre sozinho
 
-    // Progresso medido a partir do topo da seção, não do topo do documento: assim
-    // p = 1 cai exatamente onde o palco se descola e o topo da home encosta na
-    // borda de cima da janela, que é onde o fade precisa terminar.
-    const progresso = () => {
-      const topo = sec.getBoundingClientRect().top + scrollY;
-      const alcance = sec.offsetHeight - area.offsetHeight;
-      return alcance > 0 ? Math.min(1, Math.max(0, (scrollY - topo) / alcance)) : 0;
-    };
+    function andar(d) {
+      if (encerrada || apagando || saindo) return;
+      p = Math.min(1, Math.max(0, p + d / PASSO));
+      animar();
+    }
+
+    // o botão Entrar e a tecla End levam o resto do caminho sem a roda
+    function sair() { if (!encerrada && !apagando) { saindo = true; animar(); } }
 
     function quadro() {
-      // encerrada: a seção não está mais no documento, e medir nela devolveria
-      // progresso zero, o que repunha a classe que esconde o logo do header
       if (encerrada) { rodando = false; return; }
-      const p = progresso();
-      // o logo do header volta junto com a home, no meio do fade
-      document.body.classList.toggle('na-apresentacao', p < FIM_GIRO + (1 - FIM_GIRO) * 0.5);
-
-      if (semMovimento) {
-        // sem movimento a colagem fica parada e visível, e o CSS devolve a home
-        // para depois da apresentação: passa-se por ela rolando, sem fade
-        rodando = false;
-        return;
-      }
+      if (saindo) p = Math.min(1, p + 0.022);
 
       const g     = Math.min(1, p / FIM_GIRO);
       const saida = p <= FIM_GIRO ? 0 : (p - FIM_GIRO) / (1 - FIM_GIRO);
@@ -753,37 +742,58 @@
       avY += (alvoY - avY) * 0.12;
       avatar.style.transform = 'translate(' + avX.toFixed(1) + 'px,' + avY.toFixed(1) + 'px)';
 
-      // Terminado o giro, a colagem se desfaz em desfoque e some, e a home
-      // aparece atrás dela, já no topo. O desfoque corre na frente da opacidade,
-      // então dá tempo de ver a imagem borrar antes de sumir, em vez do corte
-      // seco que o fade sozinho dava.
+      // Terminado o giro, a colagem se desfaz em desfoque. O desfoque corre na
+      // frente da opacidade, então dá tempo de ver a imagem borrar antes de
+      // sumir, em vez do corte seco que o fade sozinho dava.
       const desfoque = (1 - Math.pow(1 - saida, 3)) * 16;   // sobe cedo
       const some     = Math.pow(saida, 1.6);                // fecha depois
       palco.style.filter    = saida ? 'blur(' + desfoque.toFixed(2) + 'px)' : '';
       palco.style.transform = 'scale(' + (1 + saida * 0.05).toFixed(3) + ')';
       area.style.opacity    = String(Math.max(0, 1 - some).toFixed(3));
-      // libera o clique assim que a home fica legível, senão a camada invisível
-      // engole o clique nos filtros de Design e Ilustração
-      area.style.pointerEvents = saida > 0.35 ? 'none' : '';
       if (dica) dica.style.opacity = String(Math.max(0, 0.6 - p * 1.4).toFixed(3));
 
-      // terminou a saída: encerra assim que a rolagem parar
-      if (saida >= 1) agendarEncerramento(); else pararVigia();
+      // a colagem já não aparece: apaga o resto da camada e sai do documento
+      if (saida >= 1) { desaparecer(); rodando = false; return; }
 
-      // continua enquanto o avatar não assentou ou a apresentação está à vista
+      // continua enquanto a saída corre ou o avatar não assentou
       const assentou = Math.abs(alvoX - avX) < 0.3 && Math.abs(alvoY - avY) < 0.3;
-      if (visivel && !assentou) requestAnimationFrame(quadro);
+      if (saindo || !assentou) requestAnimationFrame(quadro);
       else rodando = false;
     }
 
     function animar() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
 
-    addEventListener('scroll', animar, { passive: true });
-    addEventListener('resize', () => { medir(); animar(); });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(es => { visivel = es[0].isIntersecting; if (visivel) animar(); })
-        .observe(sec);
-    }
+    // ---- a roda, o dedo e o teclado levam o giro ----
+    area.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const d = e.deltaMode === 1 ? e.deltaY * 16
+              : e.deltaMode === 2 ? e.deltaY * innerHeight
+              : e.deltaY;
+      andar(d);
+    }, { passive: false });
+
+    let toqueY = 0;
+    area.addEventListener('touchstart', (e) => { toqueY = e.touches[0].clientY; }, { passive: true });
+    area.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const y = e.touches[0].clientY;
+      andar((toqueY - y) * 2.4);
+      toqueY = y;
+    }, { passive: false });
+
+    // teclado: setas e página andam, End entra. Enter e espaço ficam de fora,
+    // que é como se amplia a peça que está em foco.
+    addEventListener('keydown', (e) => {
+      if (encerrada || !zoom.classList.contains('hidden')) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); andar(260); }
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); andar(-260); }
+      else if (e.key === 'End') { e.preventDefault(); sair(); }
+    });
+
+    const botaoEntrar = document.getElementById('intro-entrar');
+    if (botaoEntrar) botaoEntrar.addEventListener('click', sair);
+
+    addEventListener('resize', () => { if (!encerrada) { medir(); animar(); } });
 
     // ---- o avatar persegue o cursor ----
     area.addEventListener('pointermove', (e) => {
@@ -800,6 +810,9 @@
 
     area.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') return;
+      // o botão Entrar fica fora do arraste: a captura de ponteiro na área
+      // engoliria o clique dele, como engole o clique nas peças
+      if (e.target.closest && e.target.closest('#intro-entrar')) return;
       arrastando = true; andou = 0; base = arrasto;
       pecaAlvo = e.target.closest ? e.target.closest('.peca') : null;
       x0 = e.clientX; y0 = e.clientY;
