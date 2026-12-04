@@ -27,14 +27,17 @@
 
   <!-- Antes de pintar: se a apresentação já rodou nesta visita, marca o html e o
        CSS abaixo tira a seção do caminho, sem piscar nada na tela. -->
-  <!-- A apresentação de abertura é de entrada. Isto corre antes do primeiro
-       quadro: se ela já rodou nesta visita, ou se foi pedido menos movimento,
-       ela nem chega a ser pintada; se vai rodar, a rolagem já começa travada. -->
+  <!-- A apresentação de abertura é de entrada, e isto corre antes do primeiro
+       quadro. Ela roda sempre que a home é carregada, atualizar a página
+       incluído. A única entrada que a pula é o botão voltar do navegador, que
+       é retomar onde se estava, não chegar. Pedido menos movimento, não roda. -->
   <script>
     (function () {
-      var pular = false;
-      try { pular = sessionStorage.getItem('apresentacao-vista') === '1'; } catch (e) {}
-      if (!pular && matchMedia('(prefers-reduced-motion: reduce)').matches) pular = true;
+      var pular = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try {
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (nav && nav.type === 'back_forward') pular = true;
+      } catch (e) {}
       if (!pular) document.documentElement.classList.add('intro-ativa');
     })();
   </script>
@@ -124,6 +127,45 @@
       .peca { transition: none; }
       /* a apresentação é movimento: quem pede menos movimento entra direto na home */
       html.intro-ativa #apresentacao { display: none; }
+    }
+    /* ---- faixas que andam de lado ---- */
+    .rotulo-tag { display: inline-block; color: var(--color-creme); font-weight: 700;
+                  font-size: 13px; letter-spacing: -0.2px; padding: 5px 16px; border-radius: 999px; }
+
+    /* A galeria de ilustrações é rolagem horizontal de verdade, sem barra à
+       vista: assim o teclado e o trackpad chegam nela de graça. */
+    .trilha { display: flex; align-items: center; overflow-x: auto;
+              overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; }
+    .trilha::-webkit-scrollbar { display: none; }
+    .trilha.pegando { cursor: grabbing; }
+    .trilha:focus-visible { outline: 3px solid var(--color-magenta); outline-offset: 4px; }
+    /* começa e termina alinhada ao container, como o resto da página */
+    .trilha-ilustra { gap: 28px; padding-inline: max(20px, calc((100% - 1280px) / 2 + 20px)); }
+    @media (min-width: 1024px) {
+      .trilha-ilustra { padding-inline: max(80px, calc((100% - 1280px) / 2 + 80px)); }
+    }
+    .trilha-ilustra .trilha-item { flex: none; transform: scale(var(--perto, 1));
+                                   transform-origin: center; z-index: var(--acima, 0); }
+    .trilha-ilustra img { display: block; height: clamp(200px, 25vw, 320px); width: auto;
+                          border-radius: 10px; user-select: none; }
+    /* ela entra deslizando da esquerda para a direita, num fade */
+    #faixa-ilustracoes { opacity: 0; transform: translateX(-64px); }
+    #faixa-ilustracoes.entrou { opacity: 1; transform: none;
+      transition: opacity 600ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* A faixa de prévia anda sozinha e volta ao começo sem emenda, que é o que
+       rolagem não faz. Por isso aqui é transform, não rolagem. */
+    .trilha-previa { overflow: hidden; cursor: grab; touch-action: pan-y; }
+    .trilha-previa.pegando { cursor: grabbing; }
+    .trilha-pista { display: flex; gap: 16px; width: max-content; will-change: transform; }
+    .trilha-previa .trilha-item { flex: none; display: block;
+                                  width: clamp(190px, 24vw, 360px); aspect-ratio: 502 / 546; }
+    .trilha-previa img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px;
+                         user-select: none; background: rgb(27 20 53 / 0.05); }
+    @media (max-width: 640px) { .rotulo-tag { font-size: 11px; padding: 4px 12px; } }
+    @media (prefers-reduced-motion: reduce) {
+      #faixa-ilustracoes { opacity: 1; transform: none; transition: none; }
+      .trilha-ilustra .trilha-item { transform: none; }
     }
   </style>
 </head>
@@ -261,15 +303,64 @@
      abertura é uma camada fixa por cima; quando ela sai, a home já está aqui. -->
 <div id="home-conteudo" class="relative">
 
-<!-- ====== SELETOR DESIGN / ILUSTRAÇÃO ====== -->
-<!-- Primeira seção da página: o trabalho abre o site, sem texto de introdução. -->
-<!-- O h1 fica só para leitor de tela e busca — a página precisa de um título, mas ele não aparece. -->
 <h1 class="sr-only"
     data-pt="Letícia Garcia — designer gráfica e ilustradora"
     data-en="Letícia Garcia — graphic designer and illustrator"></h1>
 
+<!-- ====== FAIXA AMARELA ====== -->
+<!-- Mesma trilha da faixa laranja, girando no sentido oposto. -->
+<div class="bg-amarelo text-navy overflow-hidden py-3 lg:py-4 select-none" aria-hidden="true">
+  <div class="flex w-max animate-faixa-inversa">
+    <span class="flex items-center shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"></span>
+    <span class="flex items-center shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"></span>
+  </div>
+</div>
+
+<!-- ====== SOBRE (curto) ====== -->
+<section class="bg-navy text-creme py-28">
+  <div class="max-w-[1280px] mx-auto px-5 lg:px-20 grid md:grid-cols-2 gap-16 items-center">
+    <!-- foto em arco com stickers em volta, como no Figma -->
+    <!-- os stickers de olho e nuvem já vêm com o contorno branco embutido no SVG -->
+    <div class="relative mx-auto md:mx-0 w-full pl-12 pr-6 pt-12 pb-10">
+      <!-- explosão atrás, saindo pela esquerda -->
+      <img loading="lazy" decoding="async" src="assets/stickers/explosao-amarelo.svg" alt="" aria-hidden="true"
+           class="pointer-events-none absolute left-0 top-1/4 w-36 lg:w-48 -translate-x-1/3">
+
+      <div class="relative aspect-[4/5] rounded-t-full overflow-hidden bg-creme/10">
+        <img loading="lazy" decoding="async" src="assets/img/perfil/capa.webp"
+             alt="Retrato de Letícia Garcia olhando para o alto, com o céu ao fundo"
+             class="w-full h-full object-cover">
+      </div>
+
+      <!-- olhos no topo à esquerda, sobrepondo a foto -->
+      <img loading="lazy" decoding="async" src="assets/stickers/olhos-roxo.svg" alt="" aria-hidden="true"
+           class="pointer-events-none absolute left-8 top-4 w-24 lg:w-28">
+      <!-- nuvem embaixo à direita -->
+      <img loading="lazy" decoding="async" src="assets/stickers/nuvem-magenta-contorno.svg" alt="" aria-hidden="true"
+           class="pointer-events-none absolute right-0 bottom-4 w-28 lg:w-36">
+    </div>
+    <div>
+      <h2 class="font-black text-3xl lg:text-section tracking-tighter"
+          data-pt="Oi, eu sou a Let" data-en="Hi, I'm Let"></h2>
+      <p class="mt-8 text-lg leading-relaxed opacity-80"
+         data-pt="Designer e ilustradora formada em Design pela UNESP, atuando em agências desde 2021. Trabalho com identidade visual, ilustração e materiais impressos e digitais, de KV para mídia a livro infantil."
+         data-en="Designer and illustrator with a Design degree from UNESP, working in agencies since 2021. I work with visual identity, illustration and print and digital materials, from campaign key visuals to children's books."></p>
+      <p class="mt-6 text-sm uppercase tracking-tight opacity-50">
+        Melissa · Fini · Puket · dr.consulta · Sanavita · ILUMAC · Negra Rosa · Minu · Iamaní
+      </p>
+      <a href="sobre.html"
+         class="inline-block mt-10 font-semibold border-b-2 border-amarelo text-amarelo hover:opacity-70 transition-opacity"
+         data-pt="Mais sobre mim →" data-en="More about me →"></a>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SELETOR DESIGN / ILUSTRAÇÃO ====== -->
+<!-- Clicar num dos dois filtra a grade lá embaixo. Ilustração também abre a
+     faixa de ilustrações, logo abaixo daqui. -->
+
 <!-- Cada card esconde um sticker que só aparece no hover — canto inferior direito. -->
-<section class="max-w-[1280px] mx-auto px-5 lg:px-20 pt-4 lg:pt-8 pb-16 lg:pb-24 grid md:grid-cols-2 gap-6">
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 py-14 lg:py-20 grid md:grid-cols-2 gap-6">
   <a href="#trabalhos" data-filter="design"
      class="group relative bg-roxo text-creme rounded-xl p-7 lg:p-9 min-h-[160px] flex flex-col justify-between">
     <span class="font-black text-3xl lg:text-5xl leading-none tracking-tighter">Design</span>
@@ -281,7 +372,7 @@
                 group-hover:opacity-100 group-hover:rotate-0 group-hover:scale-100 transition-all duration-300">
   </a>
 
-  <a href="#trabalhos" data-filter="ilustracao"
+  <a href="#faixa-ilustracoes" data-filter="ilustracao"
      class="group relative bg-magenta text-creme rounded-xl p-7 lg:p-9 min-h-[160px] flex flex-col justify-between">
     <span class="font-black text-3xl lg:text-5xl leading-none tracking-tighter"
           data-pt="Ilustração" data-en="Illustration"></span>
@@ -294,14 +385,230 @@
   </a>
 </section>
 
-<!-- ====== FAIXA AMARELA ====== -->
-<!-- Mesma trilha da faixa laranja, girando no sentido oposto. -->
-<div class="bg-amarelo text-navy overflow-hidden py-3 lg:py-4 select-none" aria-hidden="true">
-  <div class="flex w-max animate-faixa-inversa">
-    <span class="flex items-center shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"></span>
-    <span class="flex items-center shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"><span class="font-black italic text-2xl lg:text-4xl uppercase tracking-tight px-6 lg:px-8">@letsketches</span><img loading="lazy" decoding="async" src="assets/stickers/brilho-navy.svg" alt="" class="h-4 lg:h-6 w-auto shrink-0"></span>
+<!-- ====== FAIXA DE ILUSTRAÇÕES ====== -->
+<!-- Entra quando se clica em Ilustração, no seletor acima: a faixa desliza da
+     esquerda para a direita e aparece num fade. Daí em diante é arraste (ou as
+     setas do teclado), e a ilustração que passa pelo meio da tela cresce um
+     pouco. É rolagem de verdade, então o teclado chega nela. -->
+<section id="faixa-ilustracoes" class="py-10 lg:py-16" hidden
+         aria-label="Ilustrações">
+  <div class="trilha trilha-ilustra" data-centro tabindex="0"
+       role="group" aria-label="Galeria de ilustrações, role para o lado">
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="416" height="700"
+           src="assets/img/ilustracoes/cabelo-fogo.webp" alt="Ilustração de uma personagem de perfil, com o cabelo rosa erguido como chamas" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="486" height="700"
+           src="assets/img/ilustracoes/wicked.webp" alt="Ilustração de duas personagens abraçadas, uma de pele verde e chapéu preto e outra de vestido rosa" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="205" height="295"
+           src="assets/img/ilustracoes/rio-de-janeiro.webp" alt="Ilustração de uma mulher de chapéu amarelo bebendo água de coco na praia, com o Rio de Janeiro ao fundo" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="681" height="700"
+           src="assets/img/ilustracoes/gekko.webp" alt="Ilustração de um personagem de cabelo verde acompanhado de duas criaturas, uma verde e uma azul" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="570" height="700"
+           src="assets/img/ilustracoes/starter-pack.webp" alt="Ilustração em forma de embalagem de boneca, com a personagem Let e seus acessórios" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="486" height="700"
+           src="assets/img/ilustracoes/azulejo.webp" alt="Ilustração em azul e branco no estilo de azulejo português, com uma gota e um rosto" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="525" height="700"
+           src="assets/img/ilustracoes/fada-azul.webp" alt="Ilustração de uma personagem de pele azul, cabelo claro e asas de borboleta" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="560" height="700"
+           src="assets/img/ilustracoes/sereia.webp" alt="Ilustração de uma sereia ruiva entre peixes e golfinhos, no fundo do mar" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="560" height="700"
+           src="assets/img/ilustracoes/capivara.webp" alt="Cartão ilustrado de dia dos namorados, com uma capivara e corações" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="560" height="700"
+           src="assets/img/ilustracoes/pescadora.webp" alt="Ilustração de uma mulher em um barco recolhendo a rede de pesca" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="486" height="700"
+           src="assets/img/ilustracoes/pink-pocket.webp" alt="Ilustração em forma de cartaz, com uma sereia e um cachorro, intitulada Pink Pocket" draggable="false">
+    </figure>
+    <figure class="trilha-item">
+      <img loading="lazy" decoding="async" width="384" height="512"
+           src="assets/img/ilustracoes/vestido-azul.webp" alt="Ilustração de uma mulher negra com vestido azul de festa e flores no cabelo" draggable="false">
+    </figure>
   </div>
-</div>
+</section>
+
+<!-- ====== PRÉVIAS DOS PROJETOS ====== -->
+<!-- Quatro projetos em destaque. Cada um tem a faixa de imagens andando devagar
+     da esquerda para a direita, e o arraste com o mouse leva as imagens junto.
+     A faixa anda sozinha só enquanto o ponteiro está longe dela. -->
+<section id="previas" aria-label="Projetos em destaque">
+  <article class="pb-16 lg:pb-24">
+    <div class="max-w-[1280px] mx-auto px-5 lg:px-20">
+      <div class="flex items-start justify-between gap-5 flex-wrap">
+        <div>
+          <p class="flex flex-wrap gap-2">
+          <span class="rotulo-tag bg-roxo">Design</span>
+          <span class="rotulo-tag bg-magenta" data-pt="Ilustração" data-en="Illustration"></span>
+          </p>
+          <h3 class="mt-4 font-black text-3xl lg:text-5xl leading-none tracking-tighter">Luna e o Monstrinho</h3>
+        </div>
+        <a href="projetos/luna-monstrinho.html"
+           class="shrink-0 mt-1 font-semibold text-sm lg:text-base border-2 border-magenta text-magenta rounded-full px-5 py-2 hover:bg-magenta hover:text-creme transition-colors"
+           data-pt="Ver projeto completo →" data-en="See the full project →"></a>
+      </div>
+      <p class="mt-6 max-w-[72ch] text-base lg:text-lg leading-relaxed opacity-80"
+         data-pt="O projeto de livro ilustrado: Luna e o Monstrinho foi desenvolvido com foco em ajudar crianças que têm dificuldades de dizer o que sentem e como entender suas emoções, assim como também auxilia os pais e responsáveis a acolherem os sentimentos das crianças e não reprimi-los."
+         data-en="The illustrated book Luna e o Monstrinho was made to help children who find it hard to say what they feel and to understand their emotions, and to help parents and carers welcome those feelings instead of pushing them away."></p>
+    </div>
+
+    <!-- Prévia só de olhar: o projeto já está nomeado e ligado logo acima, então
+         a faixa fica fora da ordem de tabulação e do leitor de tela, em vez de
+         repetir o mesmo link oito vezes. Clicar numa imagem abre o projeto. -->
+    <div class="trilha-previa mt-8 lg:mt-10" data-deriva aria-hidden="true">
+      <div class="trilha-pista" data-pista>
+      <a href="projetos/luna-monstrinho.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/luna-monstrinho/capa.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/luna-monstrinho.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/luna-monstrinho/01.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/luna-monstrinho.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/luna-monstrinho/carrossel-01.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/luna-monstrinho.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/luna-monstrinho/carrossel-02.webp" alt="" draggable="false">
+      </a>
+      </div>
+    </div>
+  </article>
+
+  <article class="pb-16 lg:pb-24">
+    <div class="max-w-[1280px] mx-auto px-5 lg:px-20">
+      <div class="flex items-start justify-between gap-5 flex-wrap">
+        <div>
+          <p class="flex flex-wrap gap-2">
+          <span class="rotulo-tag bg-roxo">Design</span>
+          <span class="rotulo-tag bg-magenta" data-pt="Ilustração" data-en="Illustration"></span>
+          </p>
+          <h3 class="mt-4 font-black text-3xl lg:text-5xl leading-none tracking-tighter">Almanaque Vampírico</h3>
+        </div>
+        <a href="projetos/almanaque-vampirico.html"
+           class="shrink-0 mt-1 font-semibold text-sm lg:text-base border-2 border-magenta text-magenta rounded-full px-5 py-2 hover:bg-magenta hover:text-creme transition-colors"
+           data-pt="Ver projeto completo →" data-en="See the full project →"></a>
+      </div>
+      <p class="mt-6 max-w-[72ch] text-base lg:text-lg leading-relaxed opacity-80"
+         data-pt="Um projeto de peça editorial ilustrada baseada em revistas da cultura pop, o almanaque foi o modelo escolhido para falar dos seres mais elegantes e sangrentos: os vampiros. Este é um projeto educacional sem fins lucrativos e foi desenvolvido para a Escola Arte Revide como trabalho final da Mentoria com a designer e ilustradora Paula Cruz."
+         data-en="An illustrated editorial piece modelled on pop culture magazines: the almanac was the format chosen to talk about the most elegant and bloody of creatures, vampires. A non-profit educational project, made for Escola Arte Revide as the final work of a mentorship with designer and illustrator Paula Cruz."></p>
+    </div>
+
+    <!-- Prévia só de olhar: o projeto já está nomeado e ligado logo acima, então
+         a faixa fica fora da ordem de tabulação e do leitor de tela, em vez de
+         repetir o mesmo link oito vezes. Clicar numa imagem abre o projeto. -->
+    <div class="trilha-previa mt-8 lg:mt-10" data-deriva aria-hidden="true">
+      <div class="trilha-pista" data-pista>
+      <a href="projetos/almanaque-vampirico.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/almanaque-vampirico/capa.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/almanaque-vampirico.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/almanaque-vampirico/pagina-dupla.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/almanaque-vampirico.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/almanaque-vampirico/pagina-dracula.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/almanaque-vampirico.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/almanaque-vampirico/sticker-vampiricos.webp" alt="" draggable="false">
+      </a>
+      </div>
+    </div>
+  </article>
+
+  <article class="pb-16 lg:pb-24">
+    <div class="max-w-[1280px] mx-auto px-5 lg:px-20">
+      <div class="flex items-start justify-between gap-5 flex-wrap">
+        <div>
+          <p class="flex flex-wrap gap-2">
+          <span class="rotulo-tag bg-roxo">Design</span>
+          </p>
+          <h3 class="mt-4 font-black text-3xl lg:text-5xl leading-none tracking-tighter">Chico Quitandas Mineiras</h3>
+        </div>
+        <a href="projetos/chico-quitandas.html"
+           class="shrink-0 mt-1 font-semibold text-sm lg:text-base border-2 border-magenta text-magenta rounded-full px-5 py-2 hover:bg-magenta hover:text-creme transition-colors"
+           data-pt="Ver projeto completo →" data-en="See the full project →"></a>
+      </div>
+      <p class="mt-6 max-w-[72ch] text-base lg:text-lg leading-relaxed opacity-80"
+         data-pt="Chico Quitandas Mineiras é uma micro padaria artesanal especializada em produtos tipicamente mineiros. A marca nasceu como uma forma de honrar o legado do avô de Kamila, sua fundadora, e de agradecê-lo, trazendo ideias de tradição, simplicidade e produtos feitos artesanalmente, além de valorizar a cultura gastronômica de Minas Gerais, seus ingredientes e receitas."
+         data-en="Chico Quitandas Mineiras is a small artisanal bakery specialising in food typical of Minas Gerais. The brand was born as a way to honour the legacy of the grandfather of Kamila, its founder, carrying ideas of tradition, simplicity and handmade products, and celebrating the food culture of Minas Gerais, its ingredients and its recipes."></p>
+    </div>
+
+    <!-- Prévia só de olhar: o projeto já está nomeado e ligado logo acima, então
+         a faixa fica fora da ordem de tabulação e do leitor de tela, em vez de
+         repetir o mesmo link oito vezes. Clicar numa imagem abre o projeto. -->
+    <div class="trilha-previa mt-8 lg:mt-10" data-deriva aria-hidden="true">
+      <div class="trilha-pista" data-pista>
+      <a href="projetos/chico-quitandas.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/chico-quitandas/copos.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/chico-quitandas.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/chico-quitandas/sacola.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/chico-quitandas.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/chico-quitandas/avental.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/chico-quitandas.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/chico-quitandas/cartao-visita.webp" alt="" draggable="false">
+      </a>
+      </div>
+    </div>
+  </article>
+
+  <article class="pb-16 lg:pb-24">
+    <div class="max-w-[1280px] mx-auto px-5 lg:px-20">
+      <div class="flex items-start justify-between gap-5 flex-wrap">
+        <div>
+          <p class="flex flex-wrap gap-2">
+          <span class="rotulo-tag bg-roxo">Design</span>
+          </p>
+          <h3 class="mt-4 font-black text-3xl lg:text-5xl leading-none tracking-tighter">ILUMAC</h3>
+        </div>
+        <a href="projetos/ilumac.html"
+           class="shrink-0 mt-1 font-semibold text-sm lg:text-base border-2 border-magenta text-magenta rounded-full px-5 py-2 hover:bg-magenta hover:text-creme transition-colors"
+           data-pt="Ver projeto completo →" data-en="See the full project →"></a>
+      </div>
+      <p class="mt-6 max-w-[72ch] text-base lg:text-lg leading-relaxed opacity-80"
+         data-pt="Em 2024 atuei como designer na empresa ILUMAC desenvolvendo diversos materiais para a marca, entre eles um modelo de catálogo digital e impresso feito para ser apresentado em feiras e para diversos clientes. Nele estão presentes descrições de equipamentos de detecção e alarmes de incêndio próprios da marca e explica os seus diferenciais dos demais equipamentos presentes no mercado."
+         data-en="In 2024 I worked as a designer at ILUMAC, making a range of materials for the brand, among them a digital and printed catalogue model built to be presented at trade fairs and to clients. It describes the brand’s own fire detection and alarm equipment and explains what sets it apart from others on the market."></p>
+    </div>
+
+    <!-- Prévia só de olhar: o projeto já está nomeado e ligado logo acima, então
+         a faixa fica fora da ordem de tabulação e do leitor de tela, em vez de
+         repetir o mesmo link oito vezes. Clicar numa imagem abre o projeto. -->
+    <div class="trilha-previa mt-8 lg:mt-10" data-deriva aria-hidden="true">
+      <div class="trilha-pista" data-pista>
+      <a href="projetos/ilumac.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/ilumac/capa-sacola.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/ilumac.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/ilumac/catalogo-01-capa.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/ilumac.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/ilumac/brindes-kit-aberto.webp" alt="" draggable="false">
+      </a>
+      <a href="projetos/ilumac.html" class="trilha-item" tabindex="-1">
+        <img loading="lazy" decoding="async" src="assets/img/ilumac/banner-evento.webp" alt="" draggable="false">
+      </a>
+      </div>
+    </div>
+  </article>
+</section>
+
 
 <!-- ====== TRABALHOS ====== -->
 <!-- Grade limpa: a imagem ocupa o card inteiro e o texto só aparece no hover (desktop). -->
@@ -502,45 +809,6 @@
   </div>
 </div>
 
-<!-- ====== SOBRE (curto) ====== -->
-<section class="bg-navy text-creme py-28">
-  <div class="max-w-[1280px] mx-auto px-5 lg:px-20 grid md:grid-cols-2 gap-16 items-center">
-    <!-- foto em arco com stickers em volta, como no Figma -->
-    <!-- os stickers de olho e nuvem já vêm com o contorno branco embutido no SVG -->
-    <div class="relative mx-auto md:mx-0 w-full pl-12 pr-6 pt-12 pb-10">
-      <!-- explosão atrás, saindo pela esquerda -->
-      <img loading="lazy" decoding="async" src="assets/stickers/explosao-amarelo.svg" alt="" aria-hidden="true"
-           class="pointer-events-none absolute left-0 top-1/4 w-36 lg:w-48 -translate-x-1/3">
-
-      <div class="relative aspect-[4/5] rounded-t-full overflow-hidden bg-creme/10">
-        <img loading="lazy" decoding="async" src="assets/img/perfil/capa.webp"
-             alt="Retrato de Letícia Garcia olhando para o alto, com o céu ao fundo"
-             class="w-full h-full object-cover">
-      </div>
-
-      <!-- olhos no topo à esquerda, sobrepondo a foto -->
-      <img loading="lazy" decoding="async" src="assets/stickers/olhos-roxo.svg" alt="" aria-hidden="true"
-           class="pointer-events-none absolute left-8 top-4 w-24 lg:w-28">
-      <!-- nuvem embaixo à direita -->
-      <img loading="lazy" decoding="async" src="assets/stickers/nuvem-magenta-contorno.svg" alt="" aria-hidden="true"
-           class="pointer-events-none absolute right-0 bottom-4 w-28 lg:w-36">
-    </div>
-    <div>
-      <h2 class="font-black text-3xl lg:text-section tracking-tighter"
-          data-pt="Oi, eu sou a Let" data-en="Hi, I'm Let"></h2>
-      <p class="mt-8 text-lg leading-relaxed opacity-80"
-         data-pt="Designer e ilustradora formada em Design pela UNESP, atuando em agências desde 2021. Trabalho com identidade visual, ilustração e materiais impressos e digitais — de KV para mídia a livro infantil."
-         data-en="Designer and illustrator with a Design degree from UNESP, working in agencies since 2021. I work with visual identity, illustration and print and digital materials — from campaign key visuals to children's books."></p>
-      <p class="mt-6 text-sm uppercase tracking-tight opacity-50">
-        Melissa · Fini · Puket · dr.consulta · Sanavita · ILUMAC · Negra Rosa · Minu · Iamaní
-      </p>
-      <a href="sobre.html"
-         class="inline-block mt-10 font-semibold border-b-2 border-amarelo text-amarelo hover:opacity-70 transition-opacity"
-         data-pt="Mais sobre mim →" data-en="More about me →"></a>
-    </div>
-  </div>
-</section>
-
 <!-- ====== CONTATO / FOOTER ====== -->
 <footer id="contato" class="max-w-[1280px] mx-auto px-5 lg:px-20 py-28">
   <p class="font-semibold text-sm uppercase tracking-tight opacity-50"
@@ -616,6 +884,31 @@
       resetBtn.classList.toggle('hidden', !tag);
     }
 
+    // A faixa de ilustrações entra quando se clica em Ilustração e sai quando se
+    // escolhe outra coisa. Isto corre na captura, antes de qualquer outro
+    // ouvinte de clique: assim a faixa já está no documento quando a âncora
+    // calcula até onde rolar, e a página para em cima dela.
+    const faixaIlu = document.getElementById('faixa-ilustracoes');
+    function mostrarIlustracoes(abrir) {
+      if (!faixaIlu || faixaIlu.hidden !== abrir) return;
+      if (abrir) {
+        faixaIlu.hidden = false;
+        faixaIlu.getBoundingClientRect();          // força o layout antes da transição
+        faixaIlu.classList.add('entrou');
+        // só agora as ilustrações têm posição: dá para dizer qual está no meio
+        const trilha = faixaIlu.querySelector('.trilha-ilustra');
+        if (trilha && trilha.pedirCentro) trilha.pedirCentro();
+      } else {
+        faixaIlu.classList.remove('entrou');
+        faixaIlu.hidden = true;
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const alvo = e.target.closest && e.target.closest('[data-filter], #trabalhos-reset');
+      if (alvo) mostrarIlustracoes(alvo.dataset.filter === 'ilustracao');
+    }, true);
+
     document.querySelectorAll('[data-filter]').forEach(link => {
       link.addEventListener('click', () => setFilter(link.dataset.filter));
     });
@@ -654,8 +947,8 @@
     // Encerra a apresentação de vez: a camada sai do documento e a rolagem da
     // página destrava. A home nunca saiu do lugar, então não há posição de
     // rolagem para recompor: ela já está no topo, com os filtros livres. Fica
-    // registrado na visita, então nem rolar de volta nem voltar para a home na
-    // mesma visita traz a colagem outra vez.
+    // Rolar de volta ao topo não traz a colagem: para revê-la, recarrega-se a
+    // página.
     let encerrada = false;
     function encerrar() {
       if (encerrada) return;
@@ -664,7 +957,6 @@
       scrollTo(0, 0);
       // o Lenis remede a página sozinho, mas um resize avisa na hora
       dispatchEvent(new Event('resize'));
-      try { sessionStorage.setItem('apresentacao-vista', '1'); } catch (e) {}
     }
 
     // Terminado o desfoque, a colagem já não aparece e sobra um retângulo creme
@@ -704,7 +996,11 @@
     // nunca sai do lugar, não há rolagem para recompor quando a camada sai.
     const PASSO    = 1600;   // pixels de rolagem para percorrer a apresentação toda
     const FIM_GIRO = 0.68;   // fração em que as peças terminam de girar; daí até 1 ela sai
-    let p = 0;
+    const PERSEGUE = 0.085;  // o quanto o giro encosta no alvo a cada quadro
+    // A roda não mexe no giro: mexe num alvo, e o giro corre atrás dele quadro a
+    // quadro. Como a roda chega em degraus largos, sobretudo a de mouse, mover o
+    // giro direto por ela é o que deixava o movimento aos trancos.
+    let p = 0, pAlvo = 0;
 
     let arrasto = 0;                  // acumulado pelo arraste
     let alvoX = 0, alvoY = 0;         // destino da perseguição do cursor
@@ -714,7 +1010,7 @@
 
     function andar(d) {
       if (encerrada || apagando || saindo) return;
-      p = Math.min(1, Math.max(0, p + d / PASSO));
+      pAlvo = Math.min(1, Math.max(0, pAlvo + d / PASSO));
       animar();
     }
 
@@ -723,7 +1019,9 @@
 
     function quadro() {
       if (encerrada) { rodando = false; return; }
-      if (saindo) p = Math.min(1, p + 0.022);
+      if (saindo) pAlvo = 1;
+      p += (pAlvo - p) * PERSEGUE;
+      if (Math.abs(pAlvo - p) < 0.0005) p = pAlvo;   // encosta de vez, senão nunca chega a 1
 
       const g     = Math.min(1, p / FIM_GIRO);
       const saida = p <= FIM_GIRO ? 0 : (p - FIM_GIRO) / (1 - FIM_GIRO);
@@ -755,9 +1053,9 @@
       // a colagem já não aparece: apaga o resto da camada e sai do documento
       if (saida >= 1) { desaparecer(); rodando = false; return; }
 
-      // continua enquanto a saída corre ou o avatar não assentou
-      const assentou = Math.abs(alvoX - avX) < 0.3 && Math.abs(alvoY - avY) < 0.3;
-      if (saindo || !assentou) requestAnimationFrame(quadro);
+      // continua enquanto o giro não alcançou o alvo ou o avatar não assentou
+      const assentou = p === pAlvo && Math.abs(alvoX - avX) < 0.3 && Math.abs(alvoY - avY) < 0.3;
+      if (!assentou) requestAnimationFrame(quadro);
       else rodando = false;
     }
 
@@ -871,6 +1169,160 @@
     medir();
     animar();
     addEventListener('load', () => { medir(); animar(); });
+  })();
+</script>
+
+<script>
+  // Faixas que andam de lado. São duas coisas diferentes de propósito:
+  //  - a galeria de ilustrações é rolagem horizontal de verdade, então o
+  //    teclado e o trackpad funcionam sem eu escrever nada; o arraste com o
+  //    mouse é o que falta, e a ilustração que passa pelo meio cresce um pouco;
+  //  - as prévias dos projetos andam sozinhas e precisam voltar ao começo sem
+  //    emenda, o que rolagem não faz. Ali a faixa é um transform com a lista
+  //    repetida, e o arraste mexe nesse mesmo transform.
+  (function () {
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Arraste com o ponteiro, comum aos dois casos. A captura de ponteiro é o
+    // que mantém o arraste vivo quando o cursor sai da faixa, mas ela engole o
+    // clique no link que está embaixo: por isso, mal saiu do lugar e soltou,
+    // quem abre o projeto é este código, no pointerup.
+    function arrastavel(alvo, mover, pularToque) {
+      let pego = false, x0 = 0, andou = 0, link = null;
+      alvo.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || (pularToque && e.pointerType === 'touch')) return;
+        pego = true; andou = 0; x0 = e.clientX;
+        link = e.target.closest ? e.target.closest('a[href]') : null;
+        alvo.classList.add('pegando');
+        try { alvo.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      alvo.addEventListener('pointermove', (e) => {
+        if (!pego) return;
+        const d = e.clientX - x0;
+        x0 = e.clientX;
+        andou += Math.abs(d);
+        mover(d);
+      });
+      function soltar(e) {
+        if (!pego) return;
+        pego = false;
+        alvo.classList.remove('pegando');
+        try { alvo.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (link && andou <= 8) location.href = link.href;
+        link = null;
+      }
+      alvo.addEventListener('pointerup', soltar);
+      alvo.addEventListener('pointercancel', () => { pego = false; link = null; alvo.classList.remove('pegando'); });
+      // no toque não há captura, e aí o clique chega sozinho: arrastou, não abre
+      alvo.addEventListener('click', (e) => { if (andou > 8) e.preventDefault(); }, true);
+      return { pego: () => pego };
+    }
+
+    // ---------- galeria de ilustrações ----------
+    const ilu = document.querySelector('.trilha-ilustra');
+    if (ilu) {
+      arrastavel(ilu, (d) => { ilu.scrollLeft -= d; }, true);
+
+      // quem passa pelo meio da tela cresce; quem está longe fica no tamanho
+      let pedido = 0;
+      function centrar() {
+        pedido = 0;
+        if (quieto) return;
+        const meio = innerWidth / 2, alcance = innerWidth * 0.34;
+        for (const it of ilu.children) {
+          const r = it.getBoundingClientRect();
+          const dist = Math.abs(r.left + r.width / 2 - meio);
+          const perto = Math.max(0, 1 - dist / alcance);
+          it.style.setProperty('--perto', (1 + perto * perto * 0.18).toFixed(3));
+          it.style.setProperty('--acima', String(Math.round(perto * 10)));
+        }
+      }
+      function pedirCentro() { if (!pedido) pedido = requestAnimationFrame(centrar); }
+      ilu.addEventListener('scroll', pedirCentro, { passive: true });
+      addEventListener('resize', pedirCentro);
+      ilu.pedirCentro = pedirCentro;
+    }
+
+    // ---------- prévias dos projetos ----------
+    const VELOCIDADE = 0.22;            // pixels por quadro, para a direita
+    const faixas = [];
+
+    document.querySelectorAll('[data-deriva]').forEach(caixa => {
+      const pista = caixa.querySelector('[data-pista]');
+      if (!pista) return;
+      const base = Array.from(pista.children);
+      if (!base.length) return;
+
+      const f = { caixa, pista, base, x: 0, salto: 1, recuo: 0, copias: 2, visivel: false, parado: false };
+
+      // A pista começa algumas cópias à esquerda da tela. Com uma só, no fim de
+      // cada volta a borda esquerda da pista entrava na tela e abria uma faixa
+      // vazia; recuada o bastante, ela nunca chega lá.
+      f.desenhar = function () {
+        const m = ((f.x % f.salto) + f.salto) % f.salto;
+        f.pista.style.transform = 'translate3d(' + (f.recuo - f.copias * f.salto + m).toFixed(2) + 'px,0,0)';
+      };
+
+      // Repete a lista até cobrir a tela inteira mais uma volta: com menos que
+      // isso, a emenda apareceria como um vão em telas largas.
+      f.montar = function () {
+        while (pista.children.length > base.length) pista.removeChild(pista.lastElementChild);
+        pista.style.transform = 'none';
+        const vao = parseFloat(getComputedStyle(pista).columnGap) || 0;
+        f.salto = pista.getBoundingClientRect().width + vao;
+        const titulo = caixa.closest('article').querySelector('h3');
+        f.recuo = titulo ? titulo.getBoundingClientRect().left : 20;
+        f.copias = Math.max(2, Math.ceil(f.recuo / f.salto) + 1);
+        const preciso = innerWidth - f.recuo + f.copias * f.salto;
+        let guarda = 16;
+        while (pista.getBoundingClientRect().width < preciso && guarda-- > 0) {
+          for (const it of base) {
+            const c = it.cloneNode(true);
+            c.setAttribute('aria-hidden', 'true');
+            c.tabIndex = -1;
+            pista.appendChild(c);
+          }
+        }
+        f.desenhar();
+      };
+
+      const arr = arrastavel(caixa, (d) => { f.x += d; f.desenhar(); }, false);
+      // anda sozinha só enquanto o ponteiro está longe, e nunca durante o arraste
+      caixa.addEventListener('pointerenter', () => { f.parado = true; });
+      caixa.addEventListener('pointerleave', () => { f.parado = false; });
+      f.arrastando = arr.pego;
+
+      f.montar();
+      faixas.push(f);
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(es => { f.visivel = es[0].isIntersecting; tocar(); },
+                                 { rootMargin: '200px 0px' }).observe(caixa);
+      } else { f.visivel = true; }
+    });
+
+    let laco = 0;
+    function girar() {
+      let vivo = false;
+      for (const f of faixas) {
+        if (!f.visivel) continue;
+        vivo = true;
+        if (!quieto && !f.parado && !f.arrastando()) { f.x += VELOCIDADE; f.desenhar(); }
+      }
+      laco = vivo ? requestAnimationFrame(girar) : 0;
+    }
+    function tocar() { if (!laco) laco = requestAnimationFrame(girar); }
+    tocar();
+
+    let remontar = 0;
+    addEventListener('resize', () => {
+      clearTimeout(remontar);
+      remontar = setTimeout(() => { faixas.forEach(f => f.montar()); }, 150);
+    });
+
+    // as imagens entram devagar: remonta quando a última chegar, senão a conta
+    // da largura é feita com as caixas ainda vazias
+    addEventListener('load', () => { faixas.forEach(f => f.montar()); if (ilu) ilu.pedirCentro(); });
   })();
 </script>
 
