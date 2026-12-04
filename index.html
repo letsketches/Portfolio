@@ -86,7 +86,13 @@
     .peca:hover { z-index: 20; box-shadow: 0 12px 32px rgb(27 20 53 / 0.22); }
     #palco:hover .peca:not(:hover) { filter: saturate(0.55) opacity(0.7); }
     .peca:focus-visible { outline: 3px solid var(--color-magenta); outline-offset: 3px; z-index: 20; }
-    #area-intro { touch-action: pan-y; }
+    /* A apresentação é uma camada por cima da home. A margem negativa faz a home
+       começar junto com o último quadro da apresentação, então quando a camada
+       some por opacidade o topo da home já está exatamente ali atrás. */
+    #apresentacao   { position: relative; z-index: 10; margin-bottom: -100vh; }
+    #home-conteudo  { z-index: 0; }
+    #area-intro     { touch-action: pan-y; background: var(--color-creme);
+                      will-change: opacity; }
     #palco { will-change: transform, opacity; }
     .rotulo { transform: translate(0, 0); background: var(--color-navy); color: var(--color-creme);
               font-weight: 600; font-size: 14px; letter-spacing: -0.35px;
@@ -99,6 +105,9 @@
     @media (prefers-reduced-motion: reduce) {
       .peca, #logo-header { transition: none; }
       #avatar-intro { transform: none !important; opacity: 1 !important; }
+      /* sem o fade, a home não pode ficar por baixo da camada: ela volta para
+         depois da apresentação, que fica parada e é passada rolando */
+      #apresentacao { margin-bottom: 0; }
     }
   </style>
 </head>
@@ -221,6 +230,12 @@
   </button>
   <img id="zoom-intro-img" src="" alt="" class="max-h-[85vh] max-w-full object-contain rounded-lg">
 </div>
+
+<!-- ====== HOME ====== -->
+<!-- Fica atrás da apresentação: a seção de cima sobe 100vh com margin-bottom
+     negativa, então o primeiro quadro da home já está no lugar quando a
+     apresentação some. -->
+<div id="home-conteudo" class="relative">
 
 <!-- ====== SELETOR DESIGN / ILUSTRAÇÃO ====== -->
 <!-- Primeira seção da página: o trabalho abre o site, sem texto de introdução. -->
@@ -522,6 +537,8 @@
   </div>
 </footer>
 
+</div><!-- /#home-conteudo -->
+
 <!-- Lenis: smooth scroll. Igual em todas as páginas. Não editar. -->
 <script>
   new Lenis({
@@ -630,16 +647,26 @@
     let rodando = false;              // laço de animação ativo
     let visivel = true;               // apresentação dentro da janela
 
+    // Progresso medido a partir do topo da seção, não do topo do documento: assim
+    // p = 1 cai exatamente onde o palco se descola e o topo da home encosta na
+    // borda de cima da janela, que é onde o fade precisa terminar.
     const progresso = () => {
-      const alcance = sec.offsetHeight - innerHeight;
-      return alcance > 0 ? Math.min(1, Math.max(0, scrollY / alcance)) : 0;
+      const topo = sec.getBoundingClientRect().top + scrollY;
+      const alcance = sec.offsetHeight - area.offsetHeight;
+      return alcance > 0 ? Math.min(1, Math.max(0, (scrollY - topo) / alcance)) : 0;
     };
 
     function quadro() {
       const p = progresso();
-      document.body.classList.toggle('na-apresentacao', p < 0.72);
+      // o logo do header volta junto com a home, no meio do fade
+      document.body.classList.toggle('na-apresentacao', p < FIM_GIRO + (1 - FIM_GIRO) * 0.5);
 
-      if (semMovimento) { rodando = false; return; }
+      if (semMovimento) {
+        // sem movimento a colagem fica parada e visível, e o CSS devolve a home
+        // para depois da apresentação: passa-se por ela rolando, sem fade
+        rodando = false;
+        return;
+      }
 
       const g     = Math.min(1, p / FIM_GIRO);
       const saida = p <= FIM_GIRO ? 0 : (p - FIM_GIRO) / (1 - FIM_GIRO);
@@ -658,10 +685,14 @@
       avY += (alvoY - avY) * 0.12;
       avatar.style.transform =
         'translate(' + avX.toFixed(1) + 'px,' + avY.toFixed(1) + 'px)' +
-        ' scale(' + (1 - saida * 0.8).toFixed(3) + ')';
+        ' scale(' + (1 - saida * 0.12).toFixed(3) + ')';
 
-      palco.style.transform = 'scale(' + (1 - saida * 0.75).toFixed(3) + ')';
-      palco.style.opacity   = String(Math.max(0, 1 - saida * 1.15).toFixed(3));
+      // Terminado o giro, a camada inteira some por opacidade e a home aparece
+      // atrás dela, já no topo. O palco só recua de leve: quem leva a transição
+      // é o fade, não o encolhimento.
+      palco.style.transform = 'scale(' + (1 - saida * 0.1).toFixed(3) + ')';
+      area.style.opacity = String(Math.max(0, 1 - saida).toFixed(3));
+      area.style.pointerEvents = saida > 0.85 ? 'none' : '';
       if (dica) dica.style.opacity = String(Math.max(0, 0.6 - p * 1.4).toFixed(3));
 
       // continua enquanto o avatar não assentou ou a apresentação está à vista
