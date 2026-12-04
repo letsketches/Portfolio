@@ -144,10 +144,18 @@
     @media (min-width: 1024px) {
       .trilha-ilustra { padding-inline: max(80px, calc((100% - 1280px) / 2 + 80px)); }
     }
-    .trilha-ilustra .trilha-item { flex: none; transform: scale(var(--perto, 1));
-                                   transform-origin: center; z-index: var(--acima, 0); }
+    /* Todas da mesma altura e com o mesmo vão. Quem cresce é só a de baixo do
+       ponteiro, uma de cada vez: antes o realce seguia o meio da tela, e aí duas
+       vizinhas cresciam ao mesmo tempo, comiam o vão e ficavam desencontradas. */
+    .trilha-ilustra .trilha-item { flex: none; position: relative; transform-origin: center;
+                                   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .trilha-ilustra .trilha-item:hover { transform: scale(1.06); z-index: 5; }
     .trilha-ilustra img { display: block; height: clamp(200px, 25vw, 320px); width: auto;
-                          border-radius: 10px; user-select: none; }
+                          border-radius: 10px; user-select: none;
+                          transition: box-shadow 260ms ease; }
+    .trilha-ilustra .trilha-item:hover img { box-shadow: 0 16px 40px rgb(27 20 53 / 0.22); }
+    /* no arraste o realce sai do caminho, senão a imagem pula sob o ponteiro */
+    .trilha-ilustra.pegando .trilha-item:hover { transform: none; }
     /* ela entra deslizando da esquerda para a direita, num fade */
     #faixa-ilustracoes { opacity: 0; transform: translateX(-64px); }
     #faixa-ilustracoes.entrou { opacity: 1; transform: none;
@@ -163,9 +171,65 @@
     .trilha-previa img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px;
                          user-select: none; background: rgb(27 20 53 / 0.05); }
     @media (max-width: 640px) { .rotulo-tag { font-size: 11px; padding: 4px 12px; } }
+
+    /* ---- ponteiro próprio (igual em todas as páginas, não editar) ----
+       Uma bolinha que segue o rato e troca de forma conforme o que tem por
+       baixo: ponto magenta no normal, anel amarelo no que é clicável, anel
+       magenta com um mais no que amplia, disco amarelo com a seta no que se
+       arrasta. Só entra em quem tem rato de verdade; em ecrã de toque o
+       ponteiro do sistema fica como está. */
+    #ponteiro { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      html.ponteiro-proprio body,
+      html.ponteiro-proprio a,
+      html.ponteiro-proprio button,
+      html.ponteiro-proprio summary,
+      html.ponteiro-proprio label,
+      html.ponteiro-proprio [role="button"],
+      html.ponteiro-proprio [class*="cursor-zoom"],
+      html.ponteiro-proprio .trilha,
+      html.ponteiro-proprio .trilha.pegando,
+      html.ponteiro-proprio .trilha-previa,
+      html.ponteiro-proprio .trilha-previa.pegando { cursor: none; }
+      /* campo de texto guarda o cursor do sistema: ali a barrinha diz onde a
+         letra vai cair, e a bolinha não diria */
+      html.ponteiro-proprio :is(input, textarea, select) { cursor: auto; }
+
+      #ponteiro { display: flex; align-items: center; justify-content: center;
+                  position: fixed; top: 0; left: 0; z-index: 60; pointer-events: none;
+                  width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px;
+                  background: var(--color-magenta);
+                  box-shadow: 0 0 0 2px rgb(255 249 235 / 0.85);
+                  opacity: 0; will-change: transform;
+                  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                              height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                              margin 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                              background-color 200ms ease, box-shadow 200ms ease,
+                              opacity 160ms ease; }
+      #ponteiro.dentro { opacity: 1; }
+      #ponteiro.sobre-link { width: 46px; height: 46px; margin: -23px 0 0 -23px;
+                             background: rgb(251 188 18 / 0.28);
+                             box-shadow: 0 0 0 2px var(--color-amarelo); }
+      #ponteiro.sobre-zoom { width: 52px; height: 52px; margin: -26px 0 0 -26px;
+                             background: rgb(230 32 112 / 0.18);
+                             box-shadow: 0 0 0 2px var(--color-magenta); }
+      #ponteiro.sobre-arraste { width: 64px; height: 64px; margin: -32px 0 0 -32px;
+                                background: var(--color-amarelo);
+                                box-shadow: 0 0 0 2px rgb(27 20 53 / 0.12); }
+      #ponteiro span { font-weight: 900; line-height: 1; opacity: 0;
+                       transition: opacity 160ms ease; }
+      #ponteiro.sobre-zoom span, #ponteiro.sobre-arraste span { opacity: 1; }
+      #ponteiro.sobre-zoom span { font-size: 22px; color: var(--color-magenta); }
+      #ponteiro.sobre-zoom span::before { content: '+'; }
+      #ponteiro.sobre-arraste span { font-size: 20px; color: var(--color-navy); }
+      #ponteiro.sobre-arraste span::before { content: '\2194'; }
+    }
+    @media (prefers-reduced-motion: reduce) { #ponteiro { transition: opacity 160ms ease; } }
+
     @media (prefers-reduced-motion: reduce) {
       #faixa-ilustracoes { opacity: 1; transform: none; transition: none; }
-      .trilha-ilustra .trilha-item { transform: none; }
+      .trilha-ilustra .trilha-item,
+      .trilha-ilustra .trilha-item:hover { transform: none; transition: none; }
     }
   </style>
 </head>
@@ -343,8 +407,8 @@
       <h2 class="font-black text-3xl lg:text-section tracking-tighter"
           data-pt="Oi, eu sou a Let" data-en="Hi, I'm Let"></h2>
       <p class="mt-8 text-lg leading-relaxed opacity-80"
-         data-pt="Designer e ilustradora formada em Design pela UNESP, atuando em agências desde 2021. Trabalho com identidade visual, ilustração e materiais impressos e digitais, de KV para mídia a livro infantil."
-         data-en="Designer and illustrator with a Design degree from UNESP, working in agencies since 2021. I work with visual identity, illustration and print and digital materials, from campaign key visuals to children's books."></p>
+         data-pt="Designer e ilustradora formada em Design Gráfico pela UNESP, há 5 anos criando para marcas. Trabalho com identidade visual, design systems e ilustração autoral, de key visuals a materiais impressos e digitais. Atualmente trabalho como designer na Tractian, líder global em inteligência de ativos industriais."
+         data-en="Designer and illustrator with a degree in Graphic Design from UNESP, five years creating for brands. I work with visual identity, design systems and original illustration, from key visuals to print and digital materials. I am currently a designer at Tractian, a global leader in industrial asset intelligence."></p>
       <p class="mt-6 text-sm uppercase tracking-tight opacity-50">
         Melissa · Fini · Puket · dr.consulta · Sanavita · ILUMAC · Negra Rosa · Minu · Iamaní
       </p>
@@ -388,8 +452,8 @@
 <!-- ====== FAIXA DE ILUSTRAÇÕES ====== -->
 <!-- Entra quando se clica em Ilustração, no seletor acima: a faixa desliza da
      esquerda para a direita e aparece num fade. Daí em diante é arraste (ou as
-     setas do teclado), e a ilustração que passa pelo meio da tela cresce um
-     pouco. É rolagem de verdade, então o teclado chega nela. -->
+     setas do teclado), e a ilustração de baixo do ponteiro cresce um pouco.
+     É rolagem de verdade, então o teclado chega nela. -->
 <section id="faixa-ilustracoes" class="py-10 lg:py-16" hidden
          aria-label="Ilustrações">
   <div class="trilha trilha-ilustra" data-centro tabindex="0"
@@ -450,7 +514,7 @@
      da esquerda para a direita, e o arraste com o mouse leva as imagens junto.
      A faixa anda sozinha só enquanto o ponteiro está longe dela. -->
 <section id="previas" aria-label="Projetos em destaque">
-  <article class="pb-16 lg:pb-24">
+  <article data-tags="design ilustracao" class="pb-16 lg:pb-24">
     <div class="max-w-[1280px] mx-auto px-5 lg:px-20">
       <div class="flex items-start justify-between gap-5 flex-wrap">
         <div>
@@ -490,7 +554,7 @@
     </div>
   </article>
 
-  <article class="pb-16 lg:pb-24">
+  <article data-tags="design ilustracao" class="pb-16 lg:pb-24">
     <div class="max-w-[1280px] mx-auto px-5 lg:px-20">
       <div class="flex items-start justify-between gap-5 flex-wrap">
         <div>
@@ -530,7 +594,7 @@
     </div>
   </article>
 
-  <article class="pb-16 lg:pb-24">
+  <article data-tags="design" class="pb-16 lg:pb-24">
     <div class="max-w-[1280px] mx-auto px-5 lg:px-20">
       <div class="flex items-start justify-between gap-5 flex-wrap">
         <div>
@@ -569,7 +633,7 @@
     </div>
   </article>
 
-  <article class="pb-16 lg:pb-24">
+  <article data-tags="design" class="pb-16 lg:pb-24">
     <div class="max-w-[1280px] mx-auto px-5 lg:px-20">
       <div class="flex items-start justify-between gap-5 flex-wrap">
         <div>
@@ -873,15 +937,22 @@
   (function () {
     const grid = document.getElementById('trabalhos-grid');
     if (!grid) return;
+    // A mesma etiqueta rege as duas listas: as prévias em destaque lá em cima e
+    // a grade com tudo cá em baixo. Design mostra só o que é design, Ilustração
+    // só o que é ilustração, e a faixa de ilustrações entra junto.
+    const previas = Array.from(document.querySelectorAll('#previas [data-tags]'));
     const cards = Array.from(grid.querySelectorAll('[data-tags]'));
     const resetBtn = document.getElementById('trabalhos-reset');
 
     function setFilter(tag) {
-      cards.forEach(card => {
-        const tags = card.dataset.tags.split(' ');
-        card.classList.toggle('hidden', Boolean(tag) && !tags.includes(tag));
+      [...previas, ...cards].forEach(item => {
+        const tags = item.dataset.tags.split(' ');
+        item.classList.toggle('hidden', Boolean(tag) && !tags.includes(tag));
       });
       resetBtn.classList.toggle('hidden', !tag);
+      // uma prévia que estava escondida não tinha largura para medir: refaz as
+      // contas das faixas agora que voltaram a ocupar espaço
+      dispatchEvent(new Event('resize'));
     }
 
     // A faixa de ilustrações entra quando se clica em Ilustração e sai quando se
@@ -895,9 +966,6 @@
         faixaIlu.hidden = false;
         faixaIlu.getBoundingClientRect();          // força o layout antes da transição
         faixaIlu.classList.add('entrou');
-        // só agora as ilustrações têm posição: dá para dizer qual está no meio
-        const trilha = faixaIlu.querySelector('.trilha-ilustra');
-        if (trilha && trilha.pedirCentro) trilha.pedirCentro();
       } else {
         faixaIlu.classList.remove('entrou');
         faixaIlu.hidden = true;
@@ -1223,24 +1291,6 @@
     if (ilu) {
       arrastavel(ilu, (d) => { ilu.scrollLeft -= d; }, true);
 
-      // quem passa pelo meio da tela cresce; quem está longe fica no tamanho
-      let pedido = 0;
-      function centrar() {
-        pedido = 0;
-        if (quieto) return;
-        const meio = innerWidth / 2, alcance = innerWidth * 0.34;
-        for (const it of ilu.children) {
-          const r = it.getBoundingClientRect();
-          const dist = Math.abs(r.left + r.width / 2 - meio);
-          const perto = Math.max(0, 1 - dist / alcance);
-          it.style.setProperty('--perto', (1 + perto * perto * 0.18).toFixed(3));
-          it.style.setProperty('--acima', String(Math.round(perto * 10)));
-        }
-      }
-      function pedirCentro() { if (!pedido) pedido = requestAnimationFrame(centrar); }
-      ilu.addEventListener('scroll', pedirCentro, { passive: true });
-      addEventListener('resize', pedirCentro);
-      ilu.pedirCentro = pedirCentro;
     }
 
     // ---------- prévias dos projetos ----------
@@ -1266,6 +1316,9 @@
       // Repete a lista até cobrir a tela inteira mais uma volta: com menos que
       // isso, a emenda apareceria como um vão em telas largas.
       f.montar = function () {
+        // escondida pelo filtro: sem largura não há conta que preste, e a
+        // próxima medição vem quando ela voltar a ocupar espaço
+        if (!caixa.getBoundingClientRect().width) return;
         while (pista.children.length > base.length) pista.removeChild(pista.lastElementChild);
         pista.style.transform = 'none';
         const vao = parseFloat(getComputedStyle(pista).columnGap) || 0;
@@ -1322,7 +1375,63 @@
 
     // as imagens entram devagar: remonta quando a última chegar, senão a conta
     // da largura é feita com as caixas ainda vazias
-    addEventListener('load', () => { faixas.forEach(f => f.montar()); if (ilu) ilu.pedirCentro(); });
+    addEventListener('load', () => { faixas.forEach(f => f.montar()); });
+  })();
+</script>
+
+
+<!-- ====== PONTEIRO ====== -->
+<!-- Igual em todas as páginas. Não editar. -->
+<div id="ponteiro" aria-hidden="true"><span></span></div>
+<script>
+  (function () {
+    // só onde há rato de verdade: num ecrã de toque isto não faria sentido, e
+    // esconder o ponteiro do sistema sem pôr outro no lugar seria uma armadilha
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const bola = document.getElementById('ponteiro');
+    if (!bola) return;
+    // a classe é posta pelo script: se o JS não correr, o ponteiro do sistema fica
+    document.documentElement.classList.add('ponteiro-proprio');
+
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const PERSEGUE = quieto ? 1 : 0.3;   // o quanto a bola encosta no rato a cada quadro
+    let alvoX = innerWidth / 2, alvoY = innerHeight / 2, x = alvoX, y = alvoY;
+    let aperto = 1, alvoAperto = 1, rodando = false;
+
+    function quadro() {
+      x += (alvoX - x) * PERSEGUE;
+      y += (alvoY - y) * PERSEGUE;
+      aperto += (alvoAperto - aperto) * 0.3;
+      bola.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)' +
+                             ' scale(' + aperto.toFixed(3) + ')';
+      rodando = Math.abs(alvoX - x) > 0.2 || Math.abs(alvoY - y) > 0.2 ||
+                Math.abs(alvoAperto - aperto) > 0.005;
+      if (rodando) requestAnimationFrame(quadro);
+    }
+    function animar() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
+
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      alvoX = e.clientX; alvoY = e.clientY;
+      bola.classList.add('dentro');
+      const alvo = e.target && e.target.closest ? e.target : null;
+      // o arraste manda dentro das faixas, mesmo por cima de uma prévia que é link
+      const puxa = alvo && alvo.closest('.trilha-ilustra, .trilha-previa');
+      const amplia = !puxa && alvo && alvo.closest('[class*="cursor-zoom"], .peca');
+      const liga = !puxa && !amplia && alvo &&
+                   alvo.closest('a[href], button, [role="button"], summary, label');
+      bola.classList.toggle('sobre-arraste', Boolean(puxa));
+      bola.classList.toggle('sobre-zoom', Boolean(amplia));
+      bola.classList.toggle('sobre-link', Boolean(liga));
+      animar();
+    }, { passive: true });
+
+    addEventListener('pointerdown', () => { alvoAperto = 0.78; animar(); });
+    addEventListener('pointerup', () => { alvoAperto = 1; animar(); });
+    // saiu da janela, a bola sai com ele
+    document.addEventListener('mouseleave', () => bola.classList.remove('dentro'));
+    document.addEventListener('mouseenter', () => bola.classList.add('dentro'));
+    animar();
   })();
 </script>
 

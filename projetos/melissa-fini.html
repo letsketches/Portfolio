@@ -55,6 +55,60 @@
     @media (prefers-reduced-motion: reduce) {
       .animate-faixa { animation: none; }
     }
+
+    /* ---- ponteiro próprio (igual em todas as páginas, não editar) ----
+       Uma bolinha que segue o rato e troca de forma conforme o que tem por
+       baixo: ponto magenta no normal, anel amarelo no que é clicável, anel
+       magenta com um mais no que amplia, disco amarelo com a seta no que se
+       arrasta. Só entra em quem tem rato de verdade; em ecrã de toque o
+       ponteiro do sistema fica como está. */
+    #ponteiro { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      html.ponteiro-proprio body,
+      html.ponteiro-proprio a,
+      html.ponteiro-proprio button,
+      html.ponteiro-proprio summary,
+      html.ponteiro-proprio label,
+      html.ponteiro-proprio [role="button"],
+      html.ponteiro-proprio [class*="cursor-zoom"],
+      html.ponteiro-proprio .trilha,
+      html.ponteiro-proprio .trilha.pegando,
+      html.ponteiro-proprio .trilha-previa,
+      html.ponteiro-proprio .trilha-previa.pegando { cursor: none; }
+      /* campo de texto guarda o cursor do sistema: ali a barrinha diz onde a
+         letra vai cair, e a bolinha não diria */
+      html.ponteiro-proprio :is(input, textarea, select) { cursor: auto; }
+
+      #ponteiro { display: flex; align-items: center; justify-content: center;
+                  position: fixed; top: 0; left: 0; z-index: 60; pointer-events: none;
+                  width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px;
+                  background: var(--color-magenta);
+                  box-shadow: 0 0 0 2px rgb(255 249 235 / 0.85);
+                  opacity: 0; will-change: transform;
+                  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                              height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                              margin 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                              background-color 200ms ease, box-shadow 200ms ease,
+                              opacity 160ms ease; }
+      #ponteiro.dentro { opacity: 1; }
+      #ponteiro.sobre-link { width: 46px; height: 46px; margin: -23px 0 0 -23px;
+                             background: rgb(251 188 18 / 0.28);
+                             box-shadow: 0 0 0 2px var(--color-amarelo); }
+      #ponteiro.sobre-zoom { width: 52px; height: 52px; margin: -26px 0 0 -26px;
+                             background: rgb(230 32 112 / 0.18);
+                             box-shadow: 0 0 0 2px var(--color-magenta); }
+      #ponteiro.sobre-arraste { width: 64px; height: 64px; margin: -32px 0 0 -32px;
+                                background: var(--color-amarelo);
+                                box-shadow: 0 0 0 2px rgb(27 20 53 / 0.12); }
+      #ponteiro span { font-weight: 900; line-height: 1; opacity: 0;
+                       transition: opacity 160ms ease; }
+      #ponteiro.sobre-zoom span, #ponteiro.sobre-arraste span { opacity: 1; }
+      #ponteiro.sobre-zoom span { font-size: 22px; color: var(--color-magenta); }
+      #ponteiro.sobre-zoom span::before { content: '+'; }
+      #ponteiro.sobre-arraste span { font-size: 20px; color: var(--color-navy); }
+      #ponteiro.sobre-arraste span::before { content: '\2194'; }
+    }
+    @media (prefers-reduced-motion: reduce) { #ponteiro { transition: opacity 160ms ease; } }
   </style>
 </head>
 
@@ -502,6 +556,62 @@ This is a fictional project developed for educational purposes as part of the co
         openLightbox(slides[index], () => { playing = !reduceMotion; lastTime = null; });
       });
     });
+  })();
+</script>
+
+
+<!-- ====== PONTEIRO ====== -->
+<!-- Igual em todas as páginas. Não editar. -->
+<div id="ponteiro" aria-hidden="true"><span></span></div>
+<script>
+  (function () {
+    // só onde há rato de verdade: num ecrã de toque isto não faria sentido, e
+    // esconder o ponteiro do sistema sem pôr outro no lugar seria uma armadilha
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const bola = document.getElementById('ponteiro');
+    if (!bola) return;
+    // a classe é posta pelo script: se o JS não correr, o ponteiro do sistema fica
+    document.documentElement.classList.add('ponteiro-proprio');
+
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const PERSEGUE = quieto ? 1 : 0.3;   // o quanto a bola encosta no rato a cada quadro
+    let alvoX = innerWidth / 2, alvoY = innerHeight / 2, x = alvoX, y = alvoY;
+    let aperto = 1, alvoAperto = 1, rodando = false;
+
+    function quadro() {
+      x += (alvoX - x) * PERSEGUE;
+      y += (alvoY - y) * PERSEGUE;
+      aperto += (alvoAperto - aperto) * 0.3;
+      bola.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)' +
+                             ' scale(' + aperto.toFixed(3) + ')';
+      rodando = Math.abs(alvoX - x) > 0.2 || Math.abs(alvoY - y) > 0.2 ||
+                Math.abs(alvoAperto - aperto) > 0.005;
+      if (rodando) requestAnimationFrame(quadro);
+    }
+    function animar() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
+
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      alvoX = e.clientX; alvoY = e.clientY;
+      bola.classList.add('dentro');
+      const alvo = e.target && e.target.closest ? e.target : null;
+      // o arraste manda dentro das faixas, mesmo por cima de uma prévia que é link
+      const puxa = alvo && alvo.closest('.trilha-ilustra, .trilha-previa');
+      const amplia = !puxa && alvo && alvo.closest('[class*="cursor-zoom"], .peca');
+      const liga = !puxa && !amplia && alvo &&
+                   alvo.closest('a[href], button, [role="button"], summary, label');
+      bola.classList.toggle('sobre-arraste', Boolean(puxa));
+      bola.classList.toggle('sobre-zoom', Boolean(amplia));
+      bola.classList.toggle('sobre-link', Boolean(liga));
+      animar();
+    }, { passive: true });
+
+    addEventListener('pointerdown', () => { alvoAperto = 0.78; animar(); });
+    addEventListener('pointerup', () => { alvoAperto = 1; animar(); });
+    // saiu da janela, a bola sai com ele
+    document.addEventListener('mouseleave', () => bola.classList.remove('dentro'));
+    document.addEventListener('mouseenter', () => bola.classList.add('dentro'));
+    animar();
   })();
 </script>
 
