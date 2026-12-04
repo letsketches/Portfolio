@@ -96,13 +96,13 @@
     }
 
     /* ---- apresentação de abertura ---- */
-    .peca { display: block; overflow: hidden; border-radius: 2px; padding: 0;
-            background: none; border: 0; cursor: zoom-in; will-change: transform;
-            transition: filter 300ms ease, box-shadow 300ms ease; }
+    /* as peças só giram: clicar numa delas não amplia nada, para o arraste
+       correr sem tropeço */
+    .peca { display: block; overflow: hidden; border-radius: 2px;
+            will-change: transform; transition: filter 300ms ease, box-shadow 300ms ease; }
     .peca img { display: block; pointer-events: none; }
     .peca:hover { z-index: 20; box-shadow: 0 12px 32px rgb(27 20 53 / 0.22); }
     #palco:hover .peca:not(:hover) { filter: saturate(0.55) opacity(0.7); }
-    .peca:focus-visible { outline: 3px solid var(--color-magenta); outline-offset: 3px; z-index: 20; }
     /* A apresentação é uma camada fixa por cima de tudo, fora do fluxo do
        documento: a home fica montada embaixo, intocada e no topo, e a rolagem
        da página fica travada enquanto a camada está na tela. Terminado o giro,
@@ -140,7 +140,11 @@
     .trilha.pegando { cursor: grabbing; }
     .trilha:focus-visible { outline: 3px solid var(--color-magenta); outline-offset: 4px; }
     /* começa e termina alinhada ao container, como o resto da página */
-    .trilha-ilustra { gap: 28px; padding-inline: max(20px, calc((100% - 1280px) / 2 + 20px)); }
+    /* Rolagem horizontal corta também em cima e em baixo: é o preço de
+       overflow-x. O respiro vertical dá à ilustração que cresce (e à sombra)
+       espaço dentro da própria faixa, então nada fica cortado. */
+    .trilha-ilustra { gap: 28px; padding-block: 44px;
+                      padding-inline: max(20px, calc((100% - 1280px) / 2 + 20px)); }
     @media (min-width: 1024px) {
       .trilha-ilustra { padding-inline: max(80px, calc((100% - 1280px) / 2 + 80px)); }
     }
@@ -153,7 +157,7 @@
     .trilha-ilustra img { display: block; height: clamp(200px, 25vw, 320px); width: auto;
                           border-radius: 10px; user-select: none;
                           transition: box-shadow 260ms ease; }
-    .trilha-ilustra .trilha-item:hover img { box-shadow: 0 16px 40px rgb(27 20 53 / 0.22); }
+    .trilha-ilustra .trilha-item:hover img { box-shadow: 0 10px 24px rgb(27 20 53 / 0.18); }
     /* no arraste o realce sai do caminho, senão a imagem pula sob o ponteiro */
     .trilha-ilustra.pegando .trilha-item:hover { transform: none; }
     /* ela entra deslizando da esquerda para a direita, num fade */
@@ -187,6 +191,7 @@
       html.ponteiro-proprio label,
       html.ponteiro-proprio [role="button"],
       html.ponteiro-proprio [class*="cursor-zoom"],
+      html.ponteiro-proprio [class*="cursor-grab"],
       html.ponteiro-proprio .trilha,
       html.ponteiro-proprio .trilha.pegando,
       html.ponteiro-proprio .trilha-previa,
@@ -267,66 +272,46 @@
 <!-- Colagem com as posições do Figma (Section 8, frame 2207:853). O palco tem
      1280x1107 e cada peça é posicionada em % desse retângulo, então a composição
      escala junto com a janela. É uma camada fixa sobre a home, com a rolagem da
-     página travada: a roda, o dedo e o teclado levam o giro, arrastar com o
-     botão preso gira também e clicar amplia a peça. Terminado o giro, a colagem
-     se desfaz em desfoque, a camada sai do documento e a home aparece. Só na
-     entrada do site: rodou uma vez na visita, não volta. -->
+     página travada: a roda, o dedo e o teclado levam o giro, e arrastar com o
+     botão preso gira também. Terminado o giro, a colagem se desfaz em desfoque,
+     a camada sai do documento e a home aparece. Só na entrada do site: rodou
+     uma vez na visita, não volta. -->
 <section id="apresentacao" aria-label="Apresentação dos trabalhos">
-  <div class="h-full w-full overflow-hidden flex items-center justify-center cursor-grab" id="area-intro">
+  <div class="h-full w-full overflow-hidden flex items-center justify-center" id="area-intro">
 
     <div id="palco"
          class="relative w-full max-w-[min(1180px,calc((100svh-160px)*1.156))] aspect-[1280/1107] mx-auto px-5 lg:px-0">
 
-      <button type="button" class="peca absolute"
-              data-img="assets/img/intro/aura-editorial.webp" aria-label="Ampliar: Revista AURA, página dupla"
-              style="left:21.80%; top:5.15%; width:14.22%; height:20.05%">
+      <div class="peca absolute" style="left:21.80%; top:5.15%; width:14.22%; height:20.05%">
         <img src="assets/img/intro/aura-editorial.webp" alt="Revista AURA — página dupla com fundo preto, texto em coluna e uma figura recortada em amarelo" class="w-full h-full object-cover">
-      </button>
-      <button type="button" class="peca absolute"
-              data-img="assets/img/intro/melissa-minhoca.webp" aria-label="Ampliar: Melissa + Fini"
-              style="left:21.80%; top:74.44%; width:14.14%; height:20.05%">
+      </div>
+      <div class="peca absolute" style="left:21.80%; top:74.44%; width:14.14%; height:20.05%">
         <img src="assets/img/intro/melissa-minhoca.webp" alt="Melissa + Fini — menina de vestido laranja pulando entre balas de minhoca" class="w-full h-full object-cover">
-      </button>
-      <button type="button" class="peca absolute"
-              data-img="assets/img/intro/ilumac-sacola.webp" aria-label="Ampliar: ILUMAC, sacola"
-              style="left:60.08%; top:5.15%; width:14.22%; height:20.05%">
+      </div>
+      <div class="peca absolute" style="left:60.08%; top:5.15%; width:14.22%; height:20.05%">
         <img src="assets/img/intro/ilumac-sacola.webp" alt="ILUMAC — pessoa sentada segurando a sacola vermelha da marca" class="w-full h-full object-cover">
-      </button>
-      <button type="button" class="peca absolute"
-              data-img="assets/img/intro/calendario.webp" aria-label="Ampliar: Calendário 2025"
-              style="left:5.63%; top:52.85%; width:21.56%; height:30.35%">
+      </div>
+      <div class="peca absolute" style="left:5.63%; top:52.85%; width:21.56%; height:30.35%">
         <img src="assets/img/intro/calendario.webp" alt="Calendário 2025 — calendário de mesa ilustrado com frutas brasileiras, sobre fundo verde" class="w-full h-full object-cover">
-      </button>
-      <button type="button" class="peca absolute"
-              data-img="assets/img/intro/chico-copo.webp" aria-label="Ampliar: Chico Quitandas, copo"
-              style="left:67.19%; top:19.69%; width:21.56%; height:30.35%">
+      </div>
+      <div class="peca absolute" style="left:67.19%; top:19.69%; width:21.56%; height:30.35%">
         <img src="assets/img/intro/chico-copo.webp" alt="Chico Quitandas — copo azul com padrão de azulejo sobre fundo amarelo" class="w-full h-full object-cover">
-      </button>
-      <button type="button" class="peca absolute"
-              data-img="assets/img/intro/ilumac-brindes.webp" aria-label="Ampliar: ILUMAC, brindes"
-              style="left:60.08%; top:74.44%; width:14.22%; height:20.05%">
+      </div>
+      <div class="peca absolute" style="left:60.08%; top:74.44%; width:14.22%; height:20.05%">
         <img src="assets/img/intro/ilumac-brindes.webp" alt="ILUMAC — meias e sacola vermelhas com a assinatura da marca" class="w-full h-full object-cover">
-      </button>
-      <button type="button" class="peca absolute"
-              data-img="assets/img/intro/aura-cartaz.webp" aria-label="Ampliar: Revista AURA, cartaz"
-              style="left:68.83%; top:53.75%; width:21.56%; height:30.35%">
+      </div>
+      <div class="peca absolute" style="left:68.83%; top:53.75%; width:21.56%; height:30.35%">
         <img src="assets/img/intro/aura-cartaz.webp" alt="Revista AURA — cartaz em preto e branco emoldurado, com tipografia vertical e uma figura em rosa" class="w-full h-full object-cover">
-      </button>
-      <button type="button" class="peca absolute"
-              data-img="assets/img/intro/almanaque-livro.webp" aria-label="Ampliar: Almanaque Vampírico"
-              style="left:37.50%; top:69.65%; width:21.56%; height:30.35%">
+      </div>
+      <div class="peca absolute" style="left:37.50%; top:69.65%; width:21.56%; height:30.35%">
         <img src="assets/img/intro/almanaque-livro.webp" alt="Almanaque Vampírico — capa vermelha com morcego e rosas sobre fundo verde" class="w-full h-full object-cover">
-      </button>
-      <button type="button" class="peca absolute"
-              data-img="assets/img/intro/luna-livro.webp" aria-label="Ampliar: Luna e o Monstrinho"
-              style="left:7.34%; top:19.69%; width:21.56%; height:30.35%">
+      </div>
+      <div class="peca absolute" style="left:7.34%; top:19.69%; width:21.56%; height:30.35%">
         <img src="assets/img/intro/luna-livro.webp" alt="Luna e o Monstrinho — livro impresso segurado por uma mão, sobre folhagem" class="w-full h-full object-cover">
-      </button>
-      <button type="button" class="peca absolute"
-              data-img="assets/img/intro/puket-camiseta.webp" aria-label="Ampliar: Puket, camiseta"
-              style="left:37.27%; top:0%; width:21.56%; height:30.35%">
+      </div>
+      <div class="peca absolute" style="left:37.27%; top:0%; width:21.56%; height:30.35%">
         <img src="assets/img/intro/puket-camiseta.webp" alt="Puket — camiseta verde-água com estampa de gatinha skatista sobre fundo amarelo" class="w-full h-full object-cover">
-      </button>
+      </div>
 
       <span class="rotulo absolute" style="left:26.33%; top:27.55%" data-pt="Design" data-en="Design"></span>
       <span class="rotulo absolute" style="left:53.59%; top:27.55%" data-pt="Ilustração" data-en="Illustration"></span>
@@ -338,10 +323,10 @@
            class="absolute pointer-events-none" style="left:36.25%; top:34.87%; width:25.47%; height:27.91%">
     </div>
 
-    <!-- no toque não há roda nem ampliar: o dedo arrasta, e a dica diz isso -->
+    <!-- no toque não há roda: o dedo arrasta, e a dica diz isso -->
     <span id="intro-dica"
           class="absolute bottom-8 left-1/2 -translate-x-1/2 font-semibold text-xs uppercase tracking-tight opacity-60 select-none whitespace-nowrap">
-      <span class="hidden sm:inline" data-pt="Role para entrar · clique para ampliar" data-en="Scroll to enter · click to enlarge"></span>
+      <span class="hidden sm:inline" data-pt="Role para entrar" data-en="Scroll to enter"></span>
       <span class="sm:hidden" data-pt="Deslize para entrar" data-en="Swipe to enter"></span>
     </span>
 
@@ -350,17 +335,6 @@
             data-pt="Entrar" data-en="Enter"></button>
   </div>
 </section>
-
-<!-- Overlay de ampliação das peças da apresentação -->
-<div id="zoom-intro" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy/95 p-6 lg:p-12"
-     role="dialog" aria-modal="true" aria-label="Imagem ampliada">
-  <button type="button" id="zoom-intro-fechar"
-          class="absolute top-4 right-4 lg:top-8 lg:right-8 flex items-center justify-center h-10 w-10 lg:h-12 lg:w-12 rounded-full bg-creme/10 text-creme hover:bg-creme/20 transition-colors"
-          aria-label="Fechar">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 lg:h-6 lg:w-6"><path d="M18 6L6 18M6 6l12 12"/></svg>
-  </button>
-  <img id="zoom-intro-img" src="" alt="" class="max-h-[85vh] max-w-full object-contain rounded-lg">
-</div>
 
 <!-- ====== HOME ====== -->
 <!-- A home fica montada no topo do documento, intocada. A apresentação de
@@ -410,7 +384,7 @@
          data-pt="Designer e ilustradora formada em Design Gráfico pela UNESP, há 5 anos criando para marcas. Trabalho com identidade visual, design systems e ilustração autoral, de key visuals a materiais impressos e digitais. Atualmente trabalho como designer na Tractian, líder global em inteligência de ativos industriais."
          data-en="Designer and illustrator with a degree in Graphic Design from UNESP, five years creating for brands. I work with visual identity, design systems and original illustration, from key visuals to print and digital materials. I am currently a designer at Tractian, a global leader in industrial asset intelligence."></p>
       <p class="mt-6 text-sm uppercase tracking-tight opacity-50">
-        Melissa · Fini · Puket · dr.consulta · Sanavita · ILUMAC · Negra Rosa · Minu · Iamaní
+        Tractian · Monks · dr.consulta · Sanavita · ILUMAC · Negra Rosa · Minu · Iamaní
       </p>
       <a href="sobre.html"
          class="inline-block mt-10 font-semibold border-b-2 border-amarelo text-amarelo hover:opacity-70 transition-opacity"
@@ -420,13 +394,17 @@
 </section>
 
 <!-- ====== SELETOR DESIGN / ILUSTRAÇÃO ====== -->
-<!-- Clicar num dos dois filtra a grade lá embaixo. Ilustração também abre a
-     faixa de ilustrações, logo abaixo daqui. -->
+<!-- Clicar num dos dois filtra as prévias e a grade lá embaixo, e Ilustração
+     abre também a faixa de ilustrações, logo abaixo daqui. São botões, não
+     links: filtrar é mudar o que está na página, não ir a outro lugar, então
+     a tela fica onde está. O "Ver todos os trabalhos" aparece aqui mesmo,
+     ao lado da escolha que ele desfaz. -->
 
 <!-- Cada card esconde um sticker que só aparece no hover — canto inferior direito. -->
-<section class="max-w-[1280px] mx-auto px-5 lg:px-20 py-14 lg:py-20 grid md:grid-cols-2 gap-6">
-  <a href="#trabalhos" data-filter="design"
-     class="group relative bg-roxo text-creme rounded-xl p-7 lg:p-9 min-h-[160px] flex flex-col justify-between">
+<section class="max-w-[1280px] mx-auto px-5 lg:px-20 py-14 lg:py-20">
+  <div class="grid md:grid-cols-2 gap-6">
+  <button type="button" data-filter="design"
+     class="group relative w-full text-left bg-roxo text-creme rounded-xl p-7 lg:p-9 min-h-[160px] flex flex-col justify-between">
     <span class="font-black text-3xl lg:text-5xl leading-none tracking-tighter">Design</span>
     <span class="font-semibold text-xs lg:text-sm uppercase tracking-tight group-hover:translate-x-2 transition-transform"
           data-pt="Identidade visual, editorial, impresso →"
@@ -434,10 +412,10 @@
     <img src="assets/stickers/estrela-contorno-amarelo.svg" alt="" aria-hidden="true"
          class="pointer-events-none absolute right-6 lg:right-10 -bottom-5 h-28 lg:h-32 opacity-0 rotate-12 scale-90
                 group-hover:opacity-100 group-hover:rotate-0 group-hover:scale-100 transition-all duration-300">
-  </a>
+  </button>
 
-  <a href="#faixa-ilustracoes" data-filter="ilustracao"
-     class="group relative bg-magenta text-creme rounded-xl p-7 lg:p-9 min-h-[160px] flex flex-col justify-between">
+  <button type="button" data-filter="ilustracao"
+     class="group relative w-full text-left bg-magenta text-creme rounded-xl p-7 lg:p-9 min-h-[160px] flex flex-col justify-between">
     <span class="font-black text-3xl lg:text-5xl leading-none tracking-tighter"
           data-pt="Ilustração" data-en="Illustration"></span>
     <span class="font-semibold text-xs lg:text-sm uppercase tracking-tight group-hover:translate-x-2 transition-transform"
@@ -446,7 +424,13 @@
     <img loading="lazy" decoding="async" src="assets/stickers/pincel-contorno-amarelo.svg" alt="" aria-hidden="true"
          class="pointer-events-none absolute right-4 lg:right-8 -bottom-6 h-32 lg:h-40 opacity-0 -rotate-12 scale-90
                 group-hover:opacity-100 group-hover:rotate-0 group-hover:scale-100 transition-all duration-300">
-  </a>
+  </button>
+  </div>
+
+  <!-- some quando não há filtro: sem escolha feita não há o que desfazer -->
+  <button type="button" id="trabalhos-reset"
+          class="hidden mt-6 lg:mt-8 font-semibold text-sm uppercase tracking-tight underline hover:text-magenta transition-colors"
+          data-pt="Ver todos os trabalhos" data-en="View all work"></button>
 </section>
 
 <!-- ====== FAIXA DE ILUSTRAÇÕES ====== -->
@@ -454,7 +438,7 @@
      esquerda para a direita e aparece num fade. Daí em diante é arraste (ou as
      setas do teclado), e a ilustração de baixo do ponteiro cresce um pouco.
      É rolagem de verdade, então o teclado chega nela. -->
-<section id="faixa-ilustracoes" class="py-10 lg:py-16" hidden
+<section id="faixa-ilustracoes" class="py-2 lg:py-5" hidden
          aria-label="Ilustrações">
   <div class="trilha trilha-ilustra" data-centro tabindex="0"
        role="group" aria-label="Galeria de ilustrações, role para o lado">
@@ -690,10 +674,6 @@
   <img loading="lazy" decoding="async" src="assets/stickers/explosao-roxo.svg" alt="" aria-hidden="true"
        class="pointer-events-none hidden sm:block absolute -right-32 lg:-right-24 top-[70%] w-80 lg:w-[620px] -z-10">
   <div class="max-w-[1280px] mx-auto px-5 lg:px-20">
-  <!-- some só quando um filtro de Design/Ilustração está ativo -->
-  <button type="button" id="trabalhos-reset"
-          class="hidden mb-6 lg:mb-8 font-semibold text-sm uppercase tracking-tight underline hover:text-magenta transition-colors"
-          data-pt="Ver todos os trabalhos" data-en="View all work"></button>
   <div id="trabalhos-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 sm:gap-6">
 
     <a href="projetos/luna-monstrinho.html" data-tags="design ilustracao" class="group relative block">
@@ -955,10 +935,8 @@
       dispatchEvent(new Event('resize'));
     }
 
-    // A faixa de ilustrações entra quando se clica em Ilustração e sai quando se
-    // escolhe outra coisa. Isto corre na captura, antes de qualquer outro
-    // ouvinte de clique: assim a faixa já está no documento quando a âncora
-    // calcula até onde rolar, e a página para em cima dela.
+    // A faixa de ilustrações entra quando se clica em Ilustração e sai quando
+    // se escolhe outra coisa.
     const faixaIlu = document.getElementById('faixa-ilustracoes');
     function mostrarIlustracoes(abrir) {
       if (!faixaIlu || faixaIlu.hidden !== abrir) return;
@@ -972,16 +950,14 @@
       }
     }
 
-    document.addEventListener('click', (e) => {
-      const alvo = e.target.closest && e.target.closest('[data-filter], #trabalhos-reset');
-      if (alvo) mostrarIlustracoes(alvo.dataset.filter === 'ilustracao');
-    }, true);
-
-    document.querySelectorAll('[data-filter]').forEach(link => {
-      link.addEventListener('click', () => setFilter(link.dataset.filter));
+    document.querySelectorAll('[data-filter]').forEach(botao => {
+      botao.addEventListener('click', () => {
+        setFilter(botao.dataset.filter);
+        mostrarIlustracoes(botao.dataset.filter === 'ilustracao');
+      });
     });
 
-    resetBtn.addEventListener('click', () => setFilter(null));
+    resetBtn.addEventListener('click', () => { setFilter(null); mostrarIlustracoes(false); });
   })();
 </script>
 
@@ -1172,24 +1148,21 @@
 
     // ---- arraste com o botão preso gira as peças (mouse e caneta; no toque
     //      o dedo continua rolando a página normalmente) ----
-    let arrastando = false, x0 = 0, y0 = 0, base = 0, andou = 0, pecaAlvo = null;
+    let arrastando = false, x0 = 0, y0 = 0, base = 0;
 
     area.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') return;
       // o botão Entrar fica fora do arraste: a captura de ponteiro na área
       // engoliria o clique dele, como engole o clique nas peças
       if (e.target.closest && e.target.closest('#intro-entrar')) return;
-      arrastando = true; andou = 0; base = arrasto;
-      pecaAlvo = e.target.closest ? e.target.closest('.peca') : null;
+      arrastando = true; base = arrasto;
       x0 = e.clientX; y0 = e.clientY;
-      area.classList.replace('cursor-grab', 'cursor-grabbing');
       try { area.setPointerCapture(e.pointerId); } catch (_) {}
     });
 
     area.addEventListener('pointermove', (e) => {
       if (!arrastando) return;
       const dx = e.clientX - x0, dy = e.clientY - y0;
-      andou = Math.max(andou, Math.abs(dx) + Math.abs(dy));
       arrasto = base + (dx + dy) * 0.55;
       animar();
     });
@@ -1197,42 +1170,10 @@
     function soltar(e) {
       if (!arrastando) return;
       arrastando = false;
-      area.classList.replace('cursor-grabbing', 'cursor-grab');
       try { area.releasePointerCapture(e.pointerId); } catch (_) {}
-      // mal saiu do lugar e soltou sobre a peça onde apertou: foi clique, amplia.
-      // Vai no pointerup porque a captura de ponteiro na área engole o click do botão.
-      if (pecaAlvo && andou <= 6) abrirZoom(pecaAlvo);
-      pecaAlvo = null;
     }
     area.addEventListener('pointerup', soltar);
     area.addEventListener('pointercancel', soltar);
-
-    // ---- clique numa peça amplia; arraste não dispara o clique ----
-    const zoom  = document.getElementById('zoom-intro');
-    const zimg  = document.getElementById('zoom-intro-img');
-    const zfech = document.getElementById('zoom-intro-fechar');
-
-    function abrirZoom(botao) {
-      zimg.src = botao.dataset.img;
-      zimg.alt = botao.querySelector('img').alt;
-      zoom.classList.remove('hidden'); zoom.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-      zfech.focus();
-    }
-    function fecharZoom() {
-      if (zoom.classList.contains('hidden')) return;
-      zoom.classList.add('hidden'); zoom.classList.remove('flex');
-      document.body.style.overflow = '';
-    }
-
-    // teclado: o botão dispara click sem evento de ponteiro (detail 0)
-    pecas.forEach(pc => pc.el.addEventListener('click', (ev) => {
-      if (ev.detail === 0) abrirZoom(pc.el);
-    }));
-
-    zfech.addEventListener('click', fecharZoom);
-    zoom.addEventListener('click', (e) => { if (e.target === zoom) fecharZoom(); });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharZoom(); });
 
     medir();
     animar();
@@ -1415,9 +1356,9 @@
       alvoX = e.clientX; alvoY = e.clientY;
       bola.classList.add('dentro');
       const alvo = e.target && e.target.closest ? e.target : null;
-      // o arraste manda dentro das faixas, mesmo por cima de uma prévia que é link
-      const puxa = alvo && alvo.closest('.trilha-ilustra, .trilha-previa');
-      const amplia = !puxa && alvo && alvo.closest('[class*="cursor-zoom"], .peca');
+      // o arraste manda onde se arrasta, mesmo por cima de uma prévia que é link
+      const puxa = alvo && alvo.closest('.trilha-ilustra, .trilha-previa, #area-intro');
+      const amplia = !puxa && alvo && alvo.closest('[class*="cursor-zoom"]');
       const liga = !puxa && !amplia && alvo &&
                    alvo.closest('a[href], button, [role="button"], summary, label');
       bola.classList.toggle('sobre-arraste', Boolean(puxa));

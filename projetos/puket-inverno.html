@@ -77,6 +77,7 @@
       html.ponteiro-proprio label,
       html.ponteiro-proprio [role="button"],
       html.ponteiro-proprio [class*="cursor-zoom"],
+      html.ponteiro-proprio [class*="cursor-grab"],
       html.ponteiro-proprio .trilha,
       html.ponteiro-proprio .trilha.pegando,
       html.ponteiro-proprio .trilha-previa,
@@ -525,9 +526,9 @@ This is a fictional project developed as a test."></p>
       alvoX = e.clientX; alvoY = e.clientY;
       bola.classList.add('dentro');
       const alvo = e.target && e.target.closest ? e.target : null;
-      // o arraste manda dentro das faixas, mesmo por cima de uma prévia que é link
-      const puxa = alvo && alvo.closest('.trilha-ilustra, .trilha-previa');
-      const amplia = !puxa && alvo && alvo.closest('[class*="cursor-zoom"], .peca');
+      // o arraste manda onde se arrasta, mesmo por cima de uma prévia que é link
+      const puxa = alvo && alvo.closest('.trilha-ilustra, .trilha-previa, #area-intro');
+      const amplia = !puxa && alvo && alvo.closest('[class*="cursor-zoom"]');
       const liga = !puxa && !amplia && alvo &&
                    alvo.closest('a[href], button, [role="button"], summary, label');
       bola.classList.toggle('sobre-arraste', Boolean(puxa));
