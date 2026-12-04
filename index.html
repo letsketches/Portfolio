@@ -25,6 +25,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
+  <!-- Antes de pintar: se a apresentação já rodou nesta visita, marca o html e o
+       CSS abaixo tira a seção do caminho, sem piscar nada na tela. -->
+  <script>try { if (sessionStorage.getItem('apresentacao-vista') === '1') document.documentElement.classList.add('sem-intro'); } catch (e) {}</script>
+
   <!-- Lenis: smooth scroll em toda a página. https://github.com/darkroomengineering/lenis -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.css">
   <script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
@@ -90,6 +94,13 @@
        começar junto com o último quadro da apresentação, então quando a camada
        some por opacidade o topo da home já está exatamente ali atrás. */
     #apresentacao   { position: relative; z-index: 10; margin-bottom: -100vh; }
+    /* a apresentação é de entrada: rodou uma vez, sai do documento e não volta */
+    html.sem-intro #apresentacao { display: none; }
+    /* Sem ancoragem de rolagem nesta página. Quando a apresentação sai do
+       documento, o Chrome ajusta a rolagem sozinho e depois desfaz o ajuste,
+       e o resultado brigava com o Lenis. Desligada, só o script mexe. */
+    html { overflow-anchor: none; }
+    #palco { will-change: transform, filter; }
     #home-conteudo  { z-index: 0; }
     #area-intro     { touch-action: pan-y; background: var(--color-creme);
                       will-change: opacity; }
@@ -539,9 +550,12 @@
 
 </div><!-- /#home-conteudo -->
 
-<!-- Lenis: smooth scroll. Igual em todas as páginas. Não editar. -->
+<!-- Lenis: smooth scroll. Igual em todas as páginas, com uma diferença só aqui:
+     a instância fica em window.lenis. A apresentação de abertura precisa dela
+     para reposicionar a rolagem na hora em que tira a seção do documento. Sem
+     isso o Lenis devolve a posição antiga no quadro seguinte e vira um salto. -->
 <script>
-  new Lenis({
+  window.lenis = new Lenis({
     autoRaf: true,
     autoToggle: true,
     anchors: true,
@@ -615,9 +629,60 @@
     const dica   = document.getElementById('intro-dica');
     if (!sec || !area || !palco || !avatar) return;
 
+    // já rodou nesta visita: a seção está fora do documento, não há o que animar
+    if (document.documentElement.classList.contains('sem-intro')) return;
+
     const pecas = Array.from(palco.querySelectorAll('.peca')).map(el => ({
       el, raio: 0, ang0: 0, ox: 0, oy: 0
     }));
+
+    // Encerra a apresentação de vez. A seção sai do documento, que encolhe
+    // exatamente o que ela ocupava em fluxo, e a rolagem recua o mesmo tanto:
+    // o quadro na tela não se mexe, mas dali em diante a home é a página
+    // inteira e os filtros ficam livres. Rolar de volta não traz a colagem.
+    let encerrada = false;
+    function encerrar() {
+      if (encerrada) return;
+      encerrada = true;
+      // Quanto a home pulou quando a seção saiu do documento. O Chrome costuma
+      // corrigir sozinho, por scroll anchoring, e aí o deslocamento dá zero; o
+      // Safari não corrige, e aí dá a altura da seção. Medir em vez de supor
+      // acerta nos dois, e evita descontar duas vezes.
+      const home = document.getElementById('home-conteudo');
+      const antes = home.getBoundingClientRect().top;
+      document.documentElement.classList.add('sem-intro');
+      document.body.classList.remove('na-apresentacao');
+      const desloc = home.getBoundingClientRect().top - antes;
+      // O destino é calculado uma vez e aplicado por último. A ordem importa:
+      // o resize do Lenis reescreve a rolagem com o valor que ele guardava, e
+      // o laço dele faz o mesmo a cada quadro. Então primeiro se avisa a altura
+      // nova, depois se reescreve o estado dele, e só então se move a página.
+      const novoY = Math.max(0, scrollY + desloc);
+      scrollTo(0, novoY);
+      if (window.lenis) {
+        if (window.lenis.resize) window.lenis.resize();
+        if (window.lenis.scrollTo) window.lenis.scrollTo(novoY, { immediate: true, force: true });
+      }
+      try { sessionStorage.setItem('apresentacao-vista', '1'); } catch (e) {}
+    }
+
+    // O Lenis anima a rolagem por conta própria e não expõe a instância, então
+    // um scrollTo no meio de uma rolagem é desfeito por ele no quadro seguinte
+    // e o encolhimento vira um salto. A saída é esperar a rolagem assentar:
+    // quando a posição fica igual em duas leituras seguidas, ninguém está
+    // animando nada e a troca passa despercebida.
+    let vigia = 0, ultimoY = -1, quietos = 0;
+    function pararVigia() { if (vigia) { clearInterval(vigia); vigia = 0; } }
+    function agendarEncerramento() {
+      if (encerrada || vigia) return;
+      ultimoY = -1; quietos = 0;
+      vigia = setInterval(() => {
+        const y = Math.round(scrollY);
+        quietos = y === ultimoY ? quietos + 1 : 0;
+        ultimoY = y;
+        if (quietos >= 2) { pararVigia(); encerrar(); }
+      }, 90);
+    }
 
     // Mede raio e ângulo inicial de cada peça em relação ao centro do avatar.
     // As peças orbitam esse ponto sem girar no próprio eixo, então só a
@@ -657,6 +722,9 @@
     };
 
     function quadro() {
+      // encerrada: a seção não está mais no documento, e medir nela devolveria
+      // progresso zero, o que repunha a classe que esconde o logo do header
+      if (encerrada) { rodando = false; return; }
       const p = progresso();
       // o logo do header volta junto com a home, no meio do fade
       document.body.classList.toggle('na-apresentacao', p < FIM_GIRO + (1 - FIM_GIRO) * 0.5);
@@ -683,17 +751,24 @@
 
       avX += (alvoX - avX) * 0.12;
       avY += (alvoY - avY) * 0.12;
-      avatar.style.transform =
-        'translate(' + avX.toFixed(1) + 'px,' + avY.toFixed(1) + 'px)' +
-        ' scale(' + (1 - saida * 0.12).toFixed(3) + ')';
+      avatar.style.transform = 'translate(' + avX.toFixed(1) + 'px,' + avY.toFixed(1) + 'px)';
 
-      // Terminado o giro, a camada inteira some por opacidade e a home aparece
-      // atrás dela, já no topo. O palco só recua de leve: quem leva a transição
-      // é o fade, não o encolhimento.
-      palco.style.transform = 'scale(' + (1 - saida * 0.1).toFixed(3) + ')';
-      area.style.opacity = String(Math.max(0, 1 - saida).toFixed(3));
-      area.style.pointerEvents = saida > 0.85 ? 'none' : '';
+      // Terminado o giro, a colagem se desfaz em desfoque e some, e a home
+      // aparece atrás dela, já no topo. O desfoque corre na frente da opacidade,
+      // então dá tempo de ver a imagem borrar antes de sumir, em vez do corte
+      // seco que o fade sozinho dava.
+      const desfoque = (1 - Math.pow(1 - saida, 3)) * 16;   // sobe cedo
+      const some     = Math.pow(saida, 1.6);                // fecha depois
+      palco.style.filter    = saida ? 'blur(' + desfoque.toFixed(2) + 'px)' : '';
+      palco.style.transform = 'scale(' + (1 + saida * 0.05).toFixed(3) + ')';
+      area.style.opacity    = String(Math.max(0, 1 - some).toFixed(3));
+      // libera o clique assim que a home fica legível, senão a camada invisível
+      // engole o clique nos filtros de Design e Ilustração
+      area.style.pointerEvents = saida > 0.35 ? 'none' : '';
       if (dica) dica.style.opacity = String(Math.max(0, 0.6 - p * 1.4).toFixed(3));
+
+      // terminou a saída: encerra assim que a rolagem parar
+      if (saida >= 1) agendarEncerramento(); else pararVigia();
 
       // continua enquanto o avatar não assentou ou a apresentação está à vista
       const assentou = Math.abs(alvoX - avX) < 0.3 && Math.abs(alvoY - avY) < 0.3;
