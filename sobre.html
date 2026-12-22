@@ -72,9 +72,31 @@
       will-change: transform;
     }
 
+    /* ---- currículo: formação, cursos, idiomas e experiência ----
+       Cada experiência abre e fecha sozinha, com <details>: isso já vem com
+       teclado, leitor de tela e busca na página de origem, sem uma linha de JS.
+       A setinha é desenhada em CSS e gira ao abrir. */
+    .exp > summary { list-style: none; cursor: pointer; }
+    .exp > summary::-webkit-details-marker { display: none; }
+    .exp > summary::before {
+      content: ''; position: absolute; left: 2px; top: 8px;
+      border-left: 11px solid var(--color-magenta);
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      transform-origin: 4px 50%;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .exp[open] > summary::before { transform: rotate(90deg); }
+    .exp > summary:focus-visible { outline: 3px solid var(--color-amarelo);
+                                   outline-offset: 6px; border-radius: 4px; }
+    .exp[open] .exp-corpo { animation: exp-abre 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes exp-abre { from { opacity: 0; transform: translateY(-8px); } }
+
     @media (prefers-reduced-motion: reduce) {
       .animate-faixa { animation: none; }
       .avatar-flutua { transform: none; }
+      .exp > summary::before { transition: none; }
+      .exp[open] .exp-corpo { animation: none; }
     }
 
     /* ---- ponteiro próprio (igual em todas as páginas, não editar) ----
@@ -193,7 +215,7 @@
       </div>
 
       <p class="mt-8 text-xs lg:text-sm uppercase tracking-tight opacity-50 max-w-[46ch]">
-        Melissa · Fini · Tractian · dr.consulta · Sanavita · ILUMAC · Negra Rosa · Minu · Iamaní
+        Tractian · Monks · dr.consulta · Sanavita · ILUMAC · Negra Rosa · Minu · Iamaní
       </p>
 
       <!-- ferramentas -->
@@ -212,6 +234,219 @@
           </svg>
         </li>
       </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ====== FORMAÇÃO, CURSOS, IDIOMAS E EXPERIÊNCIA ====== -->
+<!-- Duas colunas, como no Figma (node 1979-537). À esquerda o que foi estudado,
+     à direita onde foi trabalhado. Cada experiência é um <details>: clicar abre
+     o que foi feito ali, tirado do currículo. -->
+<section class="bg-navy text-creme pb-16 lg:pb-24" aria-label="Formação e experiência">
+  <div class="max-w-[1280px] mx-auto px-5 lg:px-20 grid lg:grid-cols-2 gap-14 lg:gap-16">
+
+    <!-- coluna da esquerda: formação e cursos -->
+    <div>
+      <h2 class="flex items-baseline gap-4 font-black text-3xl lg:text-section tracking-tighter leading-none">
+        <span class="text-magenta" aria-hidden="true">&#10022;</span>
+        <span data-pt="Formação" data-en="Education"></span>
+      </h2>
+      <div class="mt-6">
+        <p class="font-bold text-base lg:text-lg leading-snug"
+           data-pt="Bacharelado em Design Gráfico · UNESP" data-en="Bachelor of Graphic Design · UNESP"></p>
+        <p class="mt-1 text-sm opacity-60"
+           data-pt="Universidade Estadual Paulista · Bauru, SP · 2020 a 2024"
+           data-en="Universidade Estadual Paulista · Bauru, SP · 2020 to 2024"></p>
+      </div>
+
+      <h2 class="mt-14 flex items-baseline gap-4 font-black text-3xl lg:text-section tracking-tighter leading-none">
+        <span class="text-magenta" aria-hidden="true">&#10022;</span>
+        <span data-pt="Cursos e certificações" data-en="Courses and certifications"></span>
+      </h2>
+      <ul class="mt-6 space-y-3 text-sm lg:text-base leading-relaxed opacity-85">
+        <li><span data-pt="Design Visual para Produtos Digitais" data-en="Visual Design for Digital Products"></span> · <span class="font-semibold">Aprender Design, 2026</span></li>
+        <li><span data-pt="Desenvolvendo Interfaces com IA" data-en="Building Interfaces with AI"></span> · <span class="font-semibold">Aprender Design, 2026</span></li>
+        <li><span data-pt="IA Generativa" data-en="Generative AI"></span> · <span class="font-semibold">Fluency Academy, 2026</span></li>
+        <li><span>Product Design</span> · <span class="font-semibold">Fluency Academy, 2026</span></li>
+        <li><span data-pt="Fundamentos do Design da Experiência do Usuário (UX)" data-en="Foundations of User Experience (UX) Design"></span> · <span class="font-semibold">Google, 2025</span></li>
+        <li><span data-pt="Design Thinking: Metodologia, Etapas e Aplicações" data-en="Design Thinking: Method, Stages and Applications"></span> · <span class="font-semibold">LinkedIn, 2025</span></li>
+        <li><span data-pt="Introdução ao Design Thinking" data-en="Introduction to Design Thinking"></span> · <span class="font-semibold">KUYA Centro de Design do Ceará, 2025</span></li>
+        <li><span data-pt="Colagem Criativa na Prática" data-en="Creative Collage in Practice"></span> · <span class="font-semibold">EBAC, 2025</span></li>
+        <li><span data-pt="Desvendando a Ilustração Publicitária" data-en="Advertising Illustration Unpacked"></span> · <span class="font-semibold">Arte Revide, 2025</span></li>
+        <li><span data-pt="Impacto do Branding e (R)evolução do Branding" data-en="Branding Impact and the (R)evolution of Branding"></span> · <span class="font-semibold">LAJE, 2024 a 2025</span></li>
+        <li><span>Meta Certified Creative Strategy Professional</span> · <span class="font-semibold">Meta, 2022</span></li>
+        <li><span data-pt="Produtividade e Gestão de Tempo" data-en="Productivity and Time Management"></span> · <span class="font-semibold">Escola Conquer, 2022</span></li>
+        <li><span data-pt="UX/UI: Fundamentos para o Design de Interface" data-en="UX/UI: Interface Design Foundations"></span> · <span class="font-semibold">Coursera, 2020</span></li>
+        <li><span data-pt="Marketing Digital" data-en="Digital Marketing"></span> · <span class="font-semibold">Coursera, 2020</span></li>
+      </ul>
+    </div>
+
+    <!-- coluna da direita: idiomas e experiência -->
+    <div>
+      <h2 class="flex items-baseline gap-4 font-black text-3xl lg:text-section tracking-tighter leading-none">
+        <span class="text-magenta" aria-hidden="true">&#10022;</span>
+        <span data-pt="Idiomas" data-en="Languages"></span>
+      </h2>
+      <ul class="mt-6 flex flex-wrap gap-3">
+        <li class="bg-laranja text-creme font-semibold text-sm lg:text-base rounded-full px-5 py-2.5">
+          <span data-pt="Português" data-en="Portuguese"></span> · <span class="opacity-80" data-pt="nativo" data-en="native"></span>
+        </li>
+        <li class="bg-laranja text-creme font-semibold text-sm lg:text-base rounded-full px-5 py-2.5">
+          <span data-pt="Inglês" data-en="English"></span> · <span class="opacity-80" data-pt="avançado" data-en="advanced"></span>
+        </li>
+        <li class="bg-laranja text-creme font-semibold text-sm lg:text-base rounded-full px-5 py-2.5">
+          <span data-pt="Espanhol" data-en="Spanish"></span> · <span class="opacity-80" data-pt="básico" data-en="basic"></span>
+        </li>
+      </ul>
+
+      <h2 class="mt-14 flex items-baseline gap-4 font-black text-3xl lg:text-section tracking-tighter leading-none">
+        <span class="text-magenta" aria-hidden="true">&#10022;</span>
+        <span data-pt="Experiência" data-en="Experience"></span>
+      </h2>
+      <p class="mt-4 text-sm opacity-50"
+         data-pt="Clique em qualquer cargo para ver o que foi feito ali."
+         data-en="Click any role to see the work behind it."></p>
+      <ul class="mt-6 space-y-6">
+        <li>
+          <details class="exp relative pl-9">
+            <summary>
+              <span class="block font-bold text-base lg:text-lg leading-snug" data-pt="Junior Designer III · Tractian" data-en="Junior Designer III · Tractian"></span>
+              <span class="block mt-1 text-sm opacity-55" data-pt="São Paulo, SP (remoto) · nov/2025 a dez/2026" data-en="São Paulo, SP (remote) · Nov 2025 to Dec 2026"></span>
+            </summary>
+            <div class="exp-corpo mt-4 text-sm lg:text-base leading-relaxed opacity-80">
+              <p data-pt="Empresa de tecnologia industrial (SaaS B2B e IoT) com sensores e IA para manutenção preditiva. Atuei no time de Criação do Marketing Global, atendendo Brasil, EUA e México." data-en="Industrial technology company (B2B SaaS and IoT) with sensors and AI for predictive maintenance. I worked on the Global Marketing creative team, serving Brazil, the US and Mexico."></p>
+              <ul class="mt-3 space-y-2 list-disc pl-5 marker:text-magenta">
+                <li data-pt="Criei a seção Website do brandbook (brand.tractian.com): grid, breakpoints, tokens de espaçamento e hierarquia tipográfica." data-en="Built the Website section of the brandbook (brand.tractian.com): grid, breakpoints, spacing tokens and type hierarchy."></li>
+                <li data-pt="Liderei, com o time de desenvolvimento, a atualização do design system web de Growth: header, footer, botões e formulários." data-en="Led, with the development team, the update of the Growth web design system: header, footer, buttons and forms."></li>
+                <li data-pt="Estruturei a governança de design adotada por 20 a 30 pessoas de Design e Marketing: reorganizei o workspace do Figma, padronizei nomenclatura e capas e criei um sitemap que liga cada página do tractian.com ao arquivo de origem, facilitando o onboarding de designers." data-en="Set up the design governance adopted by 20 to 30 people across Design and Marketing: reorganised the Figma workspace, standardised naming and covers, and built a sitemap linking every tractian.com page to its source file, making designer onboarding easier."></li>
+                <li data-pt="Desenhei e publiquei landing pages no Figma e no Builder.io. A do Programa Sales Trainee 2027 passou de 1.200 inscritos poucos dias após o lançamento." data-en="Designed and shipped landing pages in Figma and Builder.io. The 2027 Sales Trainee Programme page passed 1,200 sign-ups within days of launch."></li>
+                <li data-pt="Analisei dados do PostHog (taxa de rejeição e tempo de tela por canal) para priorizar a otimização mobile, que gerava cerca de 5x mais visualizações que o desktop." data-en="Analysed PostHog data (bounce rate and screen time per channel) to prioritise mobile optimisation, which drew around 5x more views than desktop."></li>
+                <li data-pt="No lançamento global do sensor Smart Trac Ultra Gen 2, diagramei o manual técnico de mais de 50 páginas, criei ilustrações técnicas e produzi apresentações para o Sales Kickoff." data-en="For the global launch of the Smart Trac Ultra Gen 2 sensor, I laid out the 50-page technical manual, created technical illustrations and produced the Sales Kickoff decks."></li>
+                <li data-pt="Produzi peças de sales enablement e ABM, anúncios para testes A/B, carrosséis de LinkedIn, endomarketing e materiais de Employer Branding para feiras (UNICAMP, UFABC) e eventos (Stock Car, TMD26)." data-en="Produced sales enablement and ABM pieces, A/B test ads, LinkedIn carousels, internal comms and Employer Branding material for careers fairs (UNICAMP, UFABC) and events (Stock Car, TMD26)."></li>
+                <li data-pt="Usei IA generativa (Lovable, Figma Make, HTML to Design) para prototipar páginas. O time de Criação entregou 529 tarefas no Q1/2026, 8% a mais que no trimestre anterior." data-en="Used generative AI (Lovable, Figma Make, HTML to Design) to prototype pages. The creative team delivered 529 tasks in Q1 2026, 8% more than the previous quarter."></li>
+              </ul>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details class="exp relative pl-9">
+            <summary>
+              <span class="block font-bold text-base lg:text-lg leading-snug" data-pt="Designer · Kyraly, Beyond Marketing" data-en="Designer · Kyraly, Beyond Marketing"></span>
+              <span class="block mt-1 text-sm opacity-55" data-pt="São José dos Campos, SP (remoto) · jul/2024 a nov/2025" data-en="São José dos Campos, SP (remote) · Jul 2024 to Nov 2025"></span>
+            </summary>
+            <div class="exp-corpo mt-4 text-sm lg:text-base leading-relaxed opacity-80">
+              <ul class="space-y-2 list-disc pl-5 marker:text-magenta">
+                <li data-pt="Criação de artes estáticas, GIFs e peças em motion para redes sociais." data-en="Static artwork, GIFs and motion pieces for social media."></li>
+                <li data-pt="Desenvolvimento de key visuals para campanhas de Google Ads e Meta Ads." data-en="Key visuals for Google Ads and Meta Ads campaigns."></li>
+                <li data-pt="Apresentações institucionais e materiais de pitch para clientes." data-en="Company decks and pitch material for clients."></li>
+                <li data-pt="Criação de arte para CRM e e-mail marketing." data-en="Artwork for CRM and email marketing."></li>
+              </ul>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details class="exp relative pl-9">
+            <summary>
+              <span class="block font-bold text-base lg:text-lg leading-snug" data-pt="Bolsista de Design · Gênero em Pauta, projeto de extensão da UNESP" data-en="Design Fellow · Gênero em Pauta, UNESP outreach project"></span>
+              <span class="block mt-1 text-sm opacity-55" data-pt="Bauru, SP · nov/2023 a dez/2024" data-en="Bauru, SP · Nov 2023 to Dec 2024"></span>
+            </summary>
+            <div class="exp-corpo mt-4 text-sm lg:text-base leading-relaxed opacity-80">
+              <ul class="space-y-2 list-disc pl-5 marker:text-magenta">
+                <li data-pt="Construção de um produto de comunicação digital sobre vulnerabilidades sociais de gênero, com pautas definidas junto a lideranças comunitárias e mulheres de territórios periféricos de Bauru." data-en="Built a digital communication product on gender-based social vulnerability, with topics defined alongside community leaders and women from the outskirts of Bauru."></li>
+                <li data-pt="Identidade visual e peças editoriais do projeto, em equipe multidisciplinar de design, jornalismo e ciências humanas." data-en="Visual identity and editorial pieces for the project, in a multidisciplinary team of design, journalism and humanities."></li>
+              </ul>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details class="exp relative pl-9">
+            <summary>
+              <span class="block font-bold text-base lg:text-lg leading-snug" data-pt="Designer · ILUMAC" data-en="Designer · ILUMAC"></span>
+              <span class="block mt-1 text-sm opacity-55" data-pt="Bauru, SP (presencial) · nov/2023 a mar/2024" data-en="Bauru, SP (on site) · Nov 2023 to Mar 2024"></span>
+            </summary>
+            <div class="exp-corpo mt-4 text-sm lg:text-base leading-relaxed opacity-80">
+              <ul class="space-y-2 list-disc pl-5 marker:text-magenta">
+                <li data-pt="Desenvolvimento de peças impressas, digitais e de mídia social alinhadas à identidade da marca e aos objetivos de negócio." data-en="Print, digital and social pieces aligned with the brand identity and the business goals."></li>
+                <li data-pt="Diagramação de catálogos de produto, materiais de marketing, apresentações, banners e e-mails." data-en="Layout of product catalogues, marketing material, decks, banners and emails."></li>
+                <li data-pt="Criação do brandbook e dos padrões de qualidade visual aplicados a todos os projetos." data-en="Created the brandbook and the visual quality standards applied across every project."></li>
+                <li data-pt="Participação no desenvolvimento de campanhas de comunicação, feiras e eventos." data-en="Took part in communication campaigns, trade fairs and events."></li>
+              </ul>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details class="exp relative pl-9">
+            <summary>
+              <span class="block font-bold text-base lg:text-lg leading-snug" data-pt="Diretora Financeira e Designer · Design Júnior (UNESP)" data-en="Finance Director and Designer · Design Júnior (UNESP)"></span>
+              <span class="block mt-1 text-sm opacity-55" data-pt="Bauru, SP (híbrido) · jan/2022 a fev/2023" data-en="Bauru, SP (hybrid) · Jan 2022 to Feb 2023"></span>
+            </summary>
+            <div class="exp-corpo mt-4 text-sm lg:text-base leading-relaxed opacity-80">
+              <ul class="space-y-2 list-disc pl-5 marker:text-magenta">
+                <li data-pt="Criação de identidades visuais e posts para mídias sociais de pequenas empresas e projetos sociais." data-en="Visual identities and social media posts for small businesses and social projects."></li>
+                <li data-pt="Design de peças offline: cartões de visita, banners e camisetas." data-en="Offline pieces: business cards, banners and t-shirts."></li>
+                <li data-pt="Administração das atividades financeiras da empresa júnior." data-en="Ran the finances of the junior enterprise."></li>
+              </ul>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details class="exp relative pl-9">
+            <summary>
+              <span class="block font-bold text-base lg:text-lg leading-snug" data-pt="Design Associate Analyst · Monks" data-en="Design Associate Analyst · Monks"></span>
+              <span class="block mt-1 text-sm opacity-55" data-pt="São Carlos, SP (remoto) · fev/2022 a dez/2023" data-en="São Carlos, SP (remote) · Feb 2022 to Dec 2023"></span>
+            </summary>
+            <div class="exp-corpo mt-4 text-sm lg:text-base leading-relaxed opacity-80">
+              <ul class="space-y-2 list-disc pl-5 marker:text-magenta">
+                <li data-pt="Artes estáticas e em motion para redes sociais, infográficos e ilustrações corporativas." data-en="Static and motion artwork for social media, infographics and corporate illustration."></li>
+                <li data-pt="Apresentações institucionais e para clientes, com criação e desdobramento de key visuals estáticos e em vídeo." data-en="Company and client decks, creating key visuals and rolling them out in both still and video."></li>
+                <li data-pt="Banners e anúncios para Google Ads e Facebook Ads, entre outros materiais de publicidade." data-en="Banners and ads for Google Ads and Facebook Ads, among other advertising material."></li>
+                <li data-pt="Layouts e design de e-mail marketing para clientes da empresa." data-en="Layouts and email marketing design for the agency clients."></li>
+                <li data-pt="Condução de workshops de ilustração e produção de materiais internos para colaboradores." data-en="Ran illustration workshops and produced internal material for staff."></li>
+              </ul>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details class="exp relative pl-9">
+            <summary>
+              <span class="block font-bold text-base lg:text-lg leading-snug" data-pt="Estagiária de Design · Integra.MD" data-en="Design Intern · Integra.MD"></span>
+              <span class="block mt-1 text-sm opacity-55" data-pt="São Carlos, SP · jan/2021 a dez/2021" data-en="São Carlos, SP · Jan 2021 to Dec 2021"></span>
+            </summary>
+            <div class="exp-corpo mt-4 text-sm lg:text-base leading-relaxed opacity-80">
+              <ul class="space-y-2 list-disc pl-5 marker:text-magenta">
+                <li data-pt="Criação de posts, ícones, ilustrações e apresentações voltadas a resultado para diferentes clientes." data-en="Posts, icons, illustrations and results-driven decks for a range of clients."></li>
+                <li data-pt="Storyboards para campanhas, com cenários e personagens em sequência narrativa." data-en="Campaign storyboards, with settings and characters in narrative sequence."></li>
+                <li data-pt="Desenvolvimento de identidades visuais e de landing pages para conversão." data-en="Visual identities and landing pages built for conversion."></li>
+              </ul>
+            </div>
+          </details>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ====== COMPETÊNCIAS ====== -->
+<!-- Faixa roxa, como no Figma: fecha o currículo antes dos avatares. -->
+<section class="bg-roxo text-creme py-16 lg:py-20" aria-label="Competências">
+  <div class="max-w-[1280px] mx-auto px-5 lg:px-20">
+    <h2 class="flex items-baseline gap-4 font-black text-3xl lg:text-section tracking-tighter leading-none">
+      <span class="text-amarelo" aria-hidden="true">&#10022;</span>
+      <span data-pt="Competências" data-en="Skills"></span>
+    </h2>
+    <div class="mt-8 space-y-5 text-sm lg:text-base leading-relaxed">
+      <p>
+        <strong class="font-bold" data-pt="Design" data-en="Design"></strong>:
+        <span class="opacity-85" data-pt="Identidade Visual, Branding, Brandbook, Design Gráfico, Ilustração, Design Editorial, Design Publicitário, Key Visual, Social Media, Motion Design, E-mail Marketing, Employer Branding, UX/UI, Design Systems, Design Thinking, Governança de Design" data-en="Visual identity, branding, brandbook, graphic design, illustration, editorial design, advertising design, key visual, social media, motion design, email marketing, employer branding, UX/UI, design systems, design thinking, design governance"></span>
+      </p>
+      <p>
+        <strong class="font-bold" data-pt="Ferramentas" data-en="Tools"></strong>:
+        <span class="opacity-85">Adobe Photoshop, Adobe Illustrator, Adobe InDesign, Adobe After Effects, Adobe Premiere, Adobe Animate, Figma, Builder.io, PostHog, Procreate, Microsoft PowerPoint, Microsoft Word</span>
+      </p>
+      <p>
+        <strong class="font-bold" data-pt="IA e desenvolvimento" data-en="AI and development"></strong>:
+        <span class="opacity-85" data-pt="IA Generativa, Claude Code, Lovable, Figma Make, n8n, VS Code, GitHub" data-en="Generative AI, Claude Code, Lovable, Figma Make, n8n, VS Code, GitHub"></span>
+      </p>
     </div>
   </div>
 </section>
