@@ -172,6 +172,10 @@
     .trilha-pista { display: flex; gap: 16px; width: max-content; will-change: transform; }
     .trilha-previa .trilha-item { flex: none; display: block;
                                   width: clamp(190px, 24vw, 360px); aspect-ratio: 502 / 546; }
+    /* As quatro prévias tinham o mesmo enquadramento, uma atrás da outra, e a
+       página ficava com um compasso só. Na segunda a câmara chega mais perto:
+       imagens maiores e mais altas, para se ver a ilustração em vez do produto. */
+    .trilha-previa.de-perto .trilha-item { width: clamp(260px, 36vw, 560px); aspect-ratio: 4 / 3; }
     .trilha-previa img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px;
                          user-select: none; background: rgb(27 20 53 / 0.05); }
     @media (max-width: 640px) { .rotulo-tag { font-size: 11px; padding: 4px 12px; } }
@@ -569,7 +573,7 @@
     <!-- Prévia só de olhar: o projeto já está nomeado e ligado logo acima, então
          a faixa fica fora da ordem de tabulação e do leitor de tela, em vez de
          repetir o mesmo link oito vezes. Clicar numa imagem abre o projeto. -->
-    <div class="trilha-previa mt-8 lg:mt-10" data-deriva aria-hidden="true">
+    <div class="trilha-previa de-perto mt-10 lg:mt-14" data-deriva aria-hidden="true">
       <div class="trilha-pista" data-pista>
       <a href="projetos/almanaque-vampirico.html" class="trilha-item" tabindex="-1">
         <img loading="lazy" decoding="async" src="assets/img/almanaque-vampirico/capa.webp" alt="" draggable="false">
