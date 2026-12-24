@@ -196,7 +196,10 @@
         data-pt="Bora trabalhar juntos?" data-en="Shall we work together?"></h1>
 
     <!-- novalidate: a validação fica no JS, para as mensagens saírem nos dois idiomas.
-         O action em mailto é o caminho sem JS; com JS, o envio monta um mailto melhor. -->
+         O envio entrega a mensagem ao aplicativo de e-mail de quem escreve: o site não
+         tem servidor, então não há para onde postar. Quem não tiver um aplicativo de
+         e-mail configurado não manda nada por aqui, e é por isso que o endereço aparece
+         escrito logo abaixo, para copiar. -->
     <form id="form-contato" novalidate
           action="mailto:let_garcia10@hotmail.com" method="post" enctype="text/plain"
           class="balao mt-10 lg:mt-14 mx-auto max-w-[890px] bg-magenta text-creme rounded-3xl p-7 lg:p-12">
@@ -247,6 +250,23 @@
                      rounded-full px-10 lg:px-14 py-3 lg:py-4 hover:bg-magenta hover:text-creme transition-colors"
               data-pt="Enviar" data-en="Send"></button>
       <p id="aviso-form" class="text-sm text-center max-w-[52ch] opacity-70 hidden" role="status"></p>
+    </div>
+
+    <!-- O botão só consegue entregar a mensagem ao aplicativo de e-mail de quem escreve.
+         Sem um configurado, nada sai. Então o endereço fica escrito aqui, para copiar. -->
+    <div class="mt-14 lg:mt-20 border-t border-navy/10 pt-10 lg:pt-12 text-center">
+      <p class="text-sm opacity-60 max-w-[56ch] mx-auto"
+         data-pt="O botão abre o seu aplicativo de e-mail com a mensagem pronta. Se ele não abrir, escreva direto para:"
+         data-en="The button opens your email app with the message ready. If it does not open, write straight to:"></p>
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+        <a href="mailto:let_garcia10@hotmail.com"
+           class="font-black text-2xl lg:text-4xl tracking-tighter hover:text-magenta transition-colors">let_garcia10@hotmail.com</a>
+        <button type="button" id="copiar-email"
+                class="font-semibold text-sm uppercase tracking-tight border-2 border-navy/25 rounded-full px-5 py-2
+                       hover:border-magenta hover:text-magenta transition-colors"
+                data-pt="Copiar" data-en="Copy"></button>
+      </div>
+      <p id="aviso-copia" class="mt-3 text-sm text-magenta font-semibold hidden" role="status"></p>
     </div>
   </div>
 </section>
@@ -484,7 +504,42 @@
                  + '?subject=' + encodeURIComponent(v.assunto)
                  + '&body=' + encodeURIComponent(corpo);
       window.location.href = link;
+
+      // Não há como saber se o aplicativo de e-mail abriu: o navegador não conta.
+      // Então o aviso não promete entrega, diz o que fazer se nada acontecer.
+      aviso.dataset.pt = 'Abrimos o seu aplicativo de e-mail com a mensagem pronta. '
+                       + 'Falta clicar em enviar por lá. Se nada abriu, o endereço está logo abaixo.';
+      aviso.dataset.en = 'Your email app should have opened with the message ready. '
+                       + 'You still need to press send there. If nothing opened, the address is just below.';
+      aviso.textContent = aviso.dataset[langAtual()];
+      aviso.classList.remove('hidden');
     });
+
+    // copiar o endereço: um clique em vez de selecionar à mão
+    const botaoCopia = document.getElementById('copiar-email');
+    const avisoCopia = document.getElementById('aviso-copia');
+    if (botaoCopia) {
+      const OK  = ['Endereço copiado.', 'Address copied.'];
+      const NAO = ['Não deu para copiar. Selecione o endereço acima.',
+                   'Could not copy. Select the address above.'];
+      function dizer(par) {
+        avisoCopia.dataset.pt = par[0]; avisoCopia.dataset.en = par[1];
+        avisoCopia.textContent = par[idioma()];
+        avisoCopia.classList.remove('hidden');
+      }
+      botaoCopia.addEventListener('click', () => {
+        let respondeu = false;
+        const feito = (par) => { if (!respondeu) { respondeu = true; dizer(par); } };
+        let promessa = null;
+        try { promessa = navigator.clipboard && navigator.clipboard.writeText(DESTINO); }
+        catch (e) { promessa = null; }
+        if (!promessa) { feito(NAO); return; }
+        promessa.then(() => feito(OK), () => feito(NAO));
+        // sem foco na aba, o navegador pode deixar a promessa pendurada para sempre:
+        // sem este prazo a pessoa clicaria e não receberia resposta nenhuma
+        setTimeout(() => feito(NAO), 1500);
+      });
+    }
   })();
 </script>
 
