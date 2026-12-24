@@ -277,10 +277,19 @@
      a camada sai do documento e a home aparece. Só na entrada do site: rodou
      uma vez na visita, não volta. -->
 <section id="apresentacao" aria-label="Apresentação dos trabalhos">
-  <div class="h-full w-full overflow-hidden flex items-center justify-center" id="area-intro">
+  <div class="h-full w-full overflow-hidden flex flex-col items-center justify-center gap-5 lg:gap-7" id="area-intro">
+
+    <!-- Quem é, antes do que fez. Sem esta linha a abertura mostra dez trabalhos
+         e uma carinha, e quem chega não fica sabendo de quem é o site nem o que
+         ela faz. O nome é o elemento que manda na tela; a colagem vem atrás. -->
+    <div id="intro-nome" class="relative z-20 text-center px-5 pointer-events-none select-none">
+      <p class="font-black text-[clamp(30px,5.6vw,68px)] leading-none tracking-tighter">Letícia Garcia</p>
+      <p class="mt-2 lg:mt-3 font-semibold text-[clamp(12px,1.35vw,19px)] leading-tight tracking-tight opacity-55"
+         data-pt="Designer gráfica e ilustradora" data-en="Graphic designer and illustrator"></p>
+    </div>
 
     <div id="palco"
-         class="relative w-full max-w-[min(1180px,calc((100svh-160px)*1.156))] aspect-[1280/1107] mx-auto px-5 lg:px-0">
+         class="relative w-full max-w-[min(1180px,calc((100svh-290px)*1.156))] aspect-[1280/1107] mx-auto px-5 lg:px-0">
 
       <div class="peca absolute" style="left:21.80%; top:5.15%; width:14.22%; height:20.05%">
         <img src="assets/img/intro/aura-editorial.webp" alt="Revista AURA: página dupla com fundo preto, texto em coluna e uma figura recortada em amarelo" class="w-full h-full object-cover">
